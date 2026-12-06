@@ -2222,8 +2222,71 @@ def split_notes(text):
     """
     parts = NOTES_SEP_RE.split(text, maxsplit=1)
     if len(parts) == 2:
-        return parts[0].strip(), parts[1].strip()
-    return text, ""
+        title, notes = parts[0].strip(), parts[1].strip()
+    else:
+        title, notes = text, ""
+    return _limit_title(title, notes)
+
+
+MAX_TITLE_LEN = 1000  # Vikunja rejects longer titles with a 412
+
+
+def _pop_trailing(text, extractor):
+    """Remove the trailing phrase that `extractor` (a title parser) recognises from `text`.
+
+    Returns (text_without_phrase, phrase). The phrase may span lines; whitespace in `text` is kept.
+    """
+    result = extractor(text)
+    if result[1] is None:
+        return text, ""
+    n = len(text.split()) - len(result[0].split())
+    if n <= 0:
+        return text, ""
+    tail = text.split()[-n:]
+    pattern = r"\s+".join(re.escape(t) for t in tail) + r"\s*$"
+    stripped = re.sub(pattern, "", text)
+    return (stripped.rstrip(), " ".join(tail)) if stripped != text else (text, "")
+
+
+def _limit_title(title, notes):
+    """Keep the title to its first line and to MAX_TITLE_LEN characters.
+
+    Pasted text often has several lines and no '--'. The first non-empty line becomes the title;
+    everything else moves to the front of the notes, so no text is lost.
+    """
+    title = title.strip()
+    lines = title.splitlines()
+    if len(lines) <= 1 and len(title) <= MAX_TITLE_LEN:
+        return title, notes
+
+    # A trailing '@Project' tag, due date or 'every ...' repeat typed after pasted text belongs
+    # to the task, not to the notes, so carry each onto the title.
+    suffix = []
+    m = re.search(r"\s[@/]\S+$", title)
+    if m:
+        suffix.append(m.group(0).strip())
+        title = title[: m.start()].rstrip()
+    title, repeat_phrase = _pop_trailing(title, extract_repeat_from_title)
+    title, due_phrase = _pop_trailing(title, _extract_due_from_title)
+    suffix = [p for p in (due_phrase, repeat_phrase) if p] + suffix
+    suffix = " ".join(suffix)
+    lines = title.splitlines()
+
+    if len(lines) > 1:
+        title = lines[0].strip()
+        overflow = "\n".join(lines[1:]).strip()
+        notes = "\n".join(p for p in (overflow, notes) if p)
+    limit = MAX_TITLE_LEN - (len(suffix) + 1 if suffix else 0)
+    if len(title) > limit:
+        cut = title.rfind(" ", 0, limit + 1)
+        if cut < limit // 2:
+            cut = limit
+        overflow = title[cut:].strip()
+        title = title[:cut].rstrip()
+        notes = "\n".join(p for p in (overflow, notes) if p)
+    if suffix:
+        title = f"{title} {suffix}"
+    return title, notes
 
 
 def extract_due_from_title(title):
@@ -2502,7 +2565,7 @@ def create_task(title, due_date=None, repeat_mode=None):
 
     body = {"title": title}
     if notes:
-        body["description"] = f"<p>{html.escape(notes)}</p>"
+        body["description"] = "".join(f"<p>{html.escape(line)}</p>" for line in notes.splitlines() if line.strip())
     if repeat is not None:
         body["repeat_after"] = repeat["seconds"]
         body["repeat_mode"] = repeat["mode"]

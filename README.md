@@ -78,6 +78,7 @@ Manage, search, reschedule, and create [Vikunja](https://vikunja.io) tasks direc
   - Add a trailing date/time expression to set the due date on creation (e.g. `v Buy milk tomorrow`, `v Call dentist next friday 2pm`). It's stripped from the title automatically.
   - Press `⌘↩` on the create item to create the task and open it in your browser, for tasks you want to flesh out.
   - Add notes after a standalone `--` (e.g. `v Call dentist friday -- ask about the invoice`). Everything after it becomes the task description. Tags, dates and repeats are read only from the part before `--`.
+  - Pasting several lines works too: the first line becomes the title and the rest the description. A trailing `/project`, date or `every ...` after the pasted text still applies to the task. Titles are capped at 1000 characters; any excess moves to the description.
 
 ---
 
