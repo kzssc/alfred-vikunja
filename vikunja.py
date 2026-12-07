@@ -1390,7 +1390,8 @@ def description_text(desc):
 # Alfred output
 
 def alfred_output(items, cache_seconds=None):
-    payload = {"items": items}
+    # Keep the workflow's own ordering; Alfred's usage knowledge would reshuffle rows by uid.
+    payload = {"items": items, "skipknowledge": True}
     if cache_seconds:
         payload["cache"] = {"seconds": cache_seconds, "loosereload": True}
     print(json.dumps(payload))
@@ -1593,8 +1594,35 @@ def search_rank(task, query, labels=False):
     return None
 
 
+SOON_DAYS = 3
+
+
+def due_group(task, today=None):
+    """Display bucket, in local calendar days like the 'Overdue n days' label and the disc:
+    0 due today through SOON_DAYS days out, 1 overdue (before today), 2 later or no due date."""
+    due_str = task.get("due_date") or ""
+    if not due_str or due_str.startswith("0001-01-01"):
+        return 2
+    try:
+        due = parse_api_datetime(due_str).astimezone()
+    except ValueError:
+        return 2
+    days = (due.date() - (today or now_local().date())).days
+    if days < 0:
+        return 1
+    return 0 if days <= SOON_DAYS else 2
+
+
+def order_tasks(tasks):
+    """Due within SOON_DAYS first, then overdue, then everything later; due date order inside
+    each group (the API already returns tasks sorted by due date, and sorted() is stable)."""
+    today = now_local().date()
+    return sorted(tasks, key=lambda t: due_group(t, today))
+
+
 def search_tasks(tasks, query, labels=False):
-    """Tasks matching `query`, best matches first; ties keep their (due date) order."""
+    """Tasks matching `query`, best matches first; ties keep the due-group order."""
+    tasks = order_tasks(tasks)
     if not query:
         return tasks
     ranked = [(r, t) for t in tasks for r in [search_rank(t, query, labels)] if r is not None]
