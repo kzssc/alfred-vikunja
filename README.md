@@ -54,11 +54,12 @@ Manage, search, reschedule, and create [Vikunja](https://vikunja.io) tasks direc
   - `v 2w` / `v 3w` — Tasks due in the next 2 or 3 weeks.
   - `v 3m` / `v 6m` — Tasks due in the next 3 or 6 months.
   - `v 1y` — Tasks due in the next year.
+  - Tasks are listed in three groups: due today through the next 3 days, then overdue, then everything due later (and tasks without a due date). Each group is in due-date order, and Alfred's usage learning is turned off so the order stays put.
 
 - **Search All Tasks**:
   - `v <search>` — Search all open tasks across all projects (e.g. `v dishwasher`, `v taxes`).
   - `v 2w <search>` — Search restricted to tasks due in the next 2 weeks.
-  - Results are ranked: titles that start with your search first, then titles with a word starting with it (`gar` → "Charge Garmin"), then matches inside a word ("Re**gar**ding"), then label matches. Ties keep due-date order.
+  - Results are ranked: titles that start with your search first, then titles with a word starting with it (`gar` → "Charge Garmin"), then matches inside a word ("Re**gar**ding"), then label matches. Ties keep the grouped due-date order.
 
 - **Actions on Highlighted Task**:
   - `↩` (Enter): Open task in browser.
