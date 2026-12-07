@@ -1390,7 +1390,9 @@ def description_text(desc):
 # Alfred output
 
 def alfred_output(items, cache_seconds=None):
-    # Keep the workflow's own ordering; Alfred's usage knowledge would reshuffle rows by uid.
+    # Keep the workflow's own ordering: Alfred's usage knowledge would otherwise float often-used
+    # rows to the top. Task rows also carry no uid, so older Alfred builds that ignore
+    # skipknowledge have nothing to learn from.
     payload = {"items": items, "skipknowledge": True}
     if cache_seconds:
         payload["cache"] = {"seconds": cache_seconds, "loosereload": True}
@@ -1674,7 +1676,6 @@ def cmd_list(query):
         details = task_details_text(t, proj_title)
         items.append(
             {
-                "uid": f"task-{t['id']}",
                 "title": t["title"],
                 "subtitle": subtitle,
                 "arg": str(t["id"]),
@@ -1906,7 +1907,6 @@ def cmd_due_tasks(query):
         details = task_details_text(t, proj_title)
         items.append(
             {
-                "uid": f"duetask-{t['id']}",
                 "title": t["title"],
                 "subtitle": subtitle,
                 "arg": "",
@@ -2154,7 +2154,6 @@ def cmd_scope_tasks(query):
         details = task_details_text(t, scope_title)
         items.append(
             {
-                "uid": f"scopetask-{t['id']}",
                 "title": t["title"],
                 "subtitle": relative_due_label(t.get("due_date")),
                 "arg": str(t["id"]),
