@@ -1577,6 +1577,134 @@ def snooze_mods(task):
     return {"ctrl": mod(1, "1 day"), "shift": mod(7, "1 week")}
 
 
+# ---------------------------------------------------------------------------
+# Batch actions via Alfred's File Buffer: every task row is backed by a small stub file
+# (<id>.vikunjatask), so ⌥↑ / ⌥↓ add tasks to the buffer like files. File Action triggers
+# limited to that file type then act on all buffered tasks at once.
+
+TASK_FILE_EXT = ".vikunjatask"
+
+
+def task_file(task):
+    """Path of the stub file standing in for a task (written only when it changes)."""
+    d = os.path.join(cache_dir(), "task-files")
+    os.makedirs(d, mode=0o700, exist_ok=True)
+    path = os.path.join(d, f"{task['id']}{TASK_FILE_EXT}")
+    content = json.dumps({"id": task["id"], "title": task.get("title", "")})
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            if f.read() == content:
+                return path
+    except OSError:
+        pass
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    return path
+
+
+def task_file_fields(task):
+    """Item fields that make a task row a file Alfred can buffer. Quick Look shows the task
+    page rather than the stub file."""
+    try:
+        path = task_file(task)
+    except OSError:
+        return {}
+    return {"type": "file", "arg": path, "quicklookurl": f"{web_base()}/tasks/{task['id']}"}
+
+
+def tasks_from_files(args):
+    """(id, title) for each buffered stub file. Alfred passes several files tab-separated
+    or as separate arguments; anything that isn't a task stub is ignored."""
+    out, seen = [], set()
+    for arg in args:
+        for p in re.split(r"[\t\n]+", arg or ""):
+            p = p.strip()
+            m = re.search(r"(\d+)" + re.escape(TASK_FILE_EXT) + "$", p)
+            if not m or m.group(1) in seen:
+                continue
+            title = m.group(1)
+            try:
+                with open(p, "r", encoding="utf-8") as f:
+                    title = json.load(f).get("title") or title
+            except (OSError, ValueError):
+                pass
+            seen.add(m.group(1))
+            out.append((m.group(1), title))
+    return out
+
+
+def plural_tasks(n):
+    return f"{n} task" if n == 1 else f"{n} tasks"
+
+
+def run_batch(action, tasks, new_due=None):
+    """Apply one action to every (id, title) in `tasks`; one undo entry covers them all."""
+    titles = dict(tasks)
+    ids = [tid for tid, _ in tasks]
+    if action == "batch-open":
+        for tid in ids:
+            open_task(tid, titles.get(tid, ""))
+        return f"Opened {plural_tasks(len(ids))}"
+
+    verbs = {"batch-complete": "completed", "batch-snooze": "snoozed", "batch-reschedule": "rescheduled"}
+    verb = verbs.get(action)
+    if verb is None:
+        return f"Unknown batch action: {action}"
+    sink, ok, failed = [], [], []
+    for tid in ids:
+        try:
+            if action == "batch-complete":
+                complete_task(tid, titles.get(tid, ""), undo_sink=sink)
+            elif action == "batch-snooze":
+                task = fetch_task(tid)
+                target = snoozed_due(task.get("due_date"), int(env("snooze_days") or 1))
+                apply_due(tid, target.isoformat(), task, verb="snoozed", undo_sink=sink, refresh=False)
+            else:
+                apply_due(tid, new_due, verb="rescheduled", undo_sink=sink, refresh=False)
+            ok.append(tid)
+        except Exception as e:  # noqa: BLE001 - keep going, report every failure at the end
+            failed.append(f"{titles.get(tid, tid)} ({redact(e)})")
+    record_undo_batch(sink, verb)
+    trigger_bg_refresh("tasks", configured_range())
+    msg = f"{verb.capitalize()} {plural_tasks(len(ok))}"
+    if action == "batch-reschedule" and ok:
+        if new_due == "CLEAR":
+            msg += " (due date cleared)"
+        else:
+            due = datetime.fromisoformat(new_due).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            msg += f" -> {relative_due_label(due)}"
+    if failed:
+        msg += f"; {len(failed)} failed: " + "; ".join(failed)
+    return msg
+
+
+def cmd_batch_files(args):
+    """File Action on buffered tasks: complete / snooze / open them all."""
+    tasks = tasks_from_files(args)
+    if not tasks:
+        print("No Vikunja tasks in the buffer.")
+        return
+    print(run_batch(env("action"), tasks))
+
+
+def task_mods(task):
+    """Modifier actions on a task row: ⌘ completes, ⌥ reschedules, ⌃/⇧ snooze."""
+    tid, title = str(task["id"]), task["title"]
+    base = {"task_id": tid, "task_title": title}
+    return {
+        "cmd": {
+            "subtitle": f"Complete task: '{title}'",
+            "variables": {**base, "action": "complete"},
+        },
+        "alt": {
+            "subtitle": f"Reschedule task: '{title}'",
+            "arg": "",
+            "variables": {**base, "action": "reschedule"},
+        },
+        **snooze_mods(task),
+    }
+
+
 def search_rank(task, query, labels=False):
     """How well a task matches a lower-cased search: 0 title starts with it, 1 a word in the
     title starts with it, 2 it appears inside a title word, 3 (with labels=True) a label
@@ -1679,20 +1807,10 @@ def cmd_list(query):
                 "title": t["title"],
                 "subtitle": subtitle,
                 "arg": str(t["id"]),
+                **task_file_fields(t),
                 "autocomplete": t["title"],
                 "variables": {"action": "open", "task_id": str(t["id"]), "task_title": t["title"]},
-                "mods": {
-                    "cmd": {
-                        "subtitle": f"Complete task: '{t['title']}'",
-                        "variables": {"action": "complete", "task_id": str(t["id"]), "task_title": t["title"]},
-                    },
-                    "alt": {
-                        "subtitle": f"Reschedule task: '{t['title']}'",
-                        "arg": "",
-                        "variables": {"task_id": str(t["id"]), "task_title": t["title"]},
-                    },
-                    **snooze_mods(t),
-                },
+                "mods": task_mods(t),
                 "text": {"copy": details, "largetype": details},
                 **project_icon(proj, t.get("due_date")),
             }
@@ -1833,6 +1951,43 @@ def open_task(task_id, title):
     return links
 
 
+def complete_task(task_id, fallback_title="", undo_sink=None):
+    """Mark a task done and verify it. Returns (title, note); note says when a repeating
+    task rolled forward. The undo snapshot goes to `undo_sink` (a list) when given."""
+    task = fetch_task(task_id)
+    title = task.get("title") or fallback_title or task_id
+    # Vikunja never leaves a repeating task done: completing it rolls the due
+    # date forward and resets done=False, so "done" can't be the check there.
+    repeating = bool(task.get("repeat_after")) or task.get("repeat_mode") == 1
+    old_due = task.get("due_date")
+    snapshot = undo_snapshot(task)
+    task["done"] = True
+    # Verify against the POST response rather than re-fetching: one round
+    # trip fewer, and it carries the server-computed state (incl. the rolled
+    # due date for repeating tasks).
+    fresh = api_request("POST", f"/tasks/{task_id}", body=task) or {}
+    if repeating:
+        if fresh.get("done") or fresh.get("due_date") == old_due:
+            raise ApiError(
+                f"Task {task_id} is repeating but its due date did not advance. "
+                "Check Vikunja directly."
+            )
+    elif not fresh.get("done"):
+        raise ApiError(
+            f"Task {task_id} update did not persist: expected done=True, "
+            f"got {fresh.get('done')!r}. Check Vikunja directly."
+        )
+    if undo_sink is None:
+        record_undo(task_id, title, "completed", snapshot)
+    else:
+        undo_sink.append({"task_id": str(task_id), "title": title, "prev": snapshot})
+    if repeating:
+        invalidate_task_caches()
+        return title, f" (next due: {relative_due_label(fresh.get('due_date'))})"
+    optimistic_remove_task(task_id)
+    return title, ""
+
+
 def cmd_dispatch():
     action = env("action", "open")
     task_id = env("task_id")
@@ -1888,38 +2043,9 @@ def cmd_dispatch():
         return
 
     if action == "complete":
-        task = fetch_task(task_id)
-        title = task.get("title") or task_title or task_id
-        # Vikunja never leaves a repeating task done: completing it rolls the due
-        # date forward and resets done=False, so "done" can't be the check there.
-        repeating = bool(task.get("repeat_after")) or task.get("repeat_mode") == 1
-        old_due = task.get("due_date")
-        snapshot = undo_snapshot(task)
-        task["done"] = True
-        # Verify against the POST response rather than re-fetching: one round
-        # trip fewer, and it carries the server-computed state (incl. the rolled
-        # due date for repeating tasks).
-        fresh = api_request("POST", f"/tasks/{task_id}", body=task) or {}
-        if repeating:
-            if fresh.get("done") or fresh.get("due_date") == old_due:
-                raise ApiError(
-                    f"Task {task_id} is repeating but its due date did not advance. "
-                    "Check Vikunja directly."
-                )
-            record_undo(task_id, title, "completed", snapshot)
-            invalidate_task_caches()
-            trigger_bg_refresh("tasks", configured_range())
-            print(f"Completed: {title} (next due: {relative_due_label(fresh.get('due_date'))})")
-            return
-        if not fresh.get("done"):
-            raise ApiError(
-                f"Task {task_id} update did not persist: expected done=True, "
-                f"got {fresh.get('done')!r}. Check Vikunja directly."
-            )
-        record_undo(task_id, title, "completed", snapshot)
-        optimistic_remove_task(task_id)
+        title, note = complete_task(task_id, task_title)
         trigger_bg_refresh("tasks", configured_range())
-        print(f"Completed: {title}")
+        print(f"Completed: {title}{note}")
         return
 
     # default: open in browser (plus any URLs in the title)
@@ -1994,6 +2120,9 @@ def cmd_due_options(query):
 
     task_title = env("task_title", "task")
     task_id = env("task_id", "")
+    if action == "batch-reschedule":
+        task_title = plural_tasks(len(tasks_from_files([env("task_files")])))
+        task_id = ""
     q = (query or "").strip()
 
     # Omit random task ID numbers in input if passed through from Alfred query
@@ -2069,8 +2198,9 @@ def snoozed_due(due_str, days):
     return datetime(day.year, day.month, day.day, hour, minute).astimezone()
 
 
-def apply_due(task_id, new_due, task=None, verb="rescheduled"):
-    """Set (or with 'CLEAR', remove) a task's due date. Returns the confirmation message."""
+def apply_due(task_id, new_due, task=None, verb="rescheduled", undo_sink=None, refresh=True):
+    """Set (or with 'CLEAR', remove) a task's due date. Returns the confirmation message.
+    With `undo_sink` (a list) the undo snapshot is collected there instead of recorded."""
     task = task or fetch_task(task_id)
     snapshot = undo_snapshot(task)
     if new_due == "CLEAR":
@@ -2082,9 +2212,13 @@ def apply_due(task_id, new_due, task=None, verb="rescheduled"):
         iso_due = task["due_date"]
     api_request("POST", f"/tasks/{task_id}", body=task)
     verify_task_write(task_id, {"due_date": task["due_date"]})
-    record_undo(task_id, task.get("title") or task_id, verb, snapshot)
+    if undo_sink is None:
+        record_undo(task_id, task.get("title") or task_id, verb, snapshot)
+    else:
+        undo_sink.append({"task_id": str(task_id), "title": task.get("title") or task_id, "prev": snapshot})
     optimistic_update_task(task_id, iso_due)
-    trigger_bg_refresh("tasks", configured_range())
+    if refresh:
+        trigger_bg_refresh("tasks", configured_range())
     if new_due == "CLEAR":
         return f"Cleared due date on: {task.get('title')}"
     return f"Due date updated: {task.get('title')} -> {relative_due_label(task['due_date'])}"
@@ -2094,8 +2228,15 @@ def cmd_apply_due():
     if env("action") in ("discard-pending", "dismiss-undo"):
         cmd_dispatch()
         return
-    task_id = env("task_id")
     new_due = sys.argv[2] if len(sys.argv) > 2 else ""
+    if env("action") == "batch-reschedule":
+        tasks = tasks_from_files([env("task_files")])
+        if not tasks or not new_due:
+            print("Missing tasks or date.")
+            return
+        print(run_batch("batch-reschedule", tasks, new_due))
+        return
+    task_id = env("task_id")
     if not task_id or not new_due:
         print("Missing task or date.")
         return
@@ -2195,21 +2336,12 @@ def cmd_scope_tasks(query):
                 "title": t["title"],
                 "subtitle": relative_due_label(t.get("due_date")),
                 "arg": str(t["id"]),
+                **task_file_fields(t),
                 "autocomplete": t["title"],
                 "variables": {"action": "open", "task_id": str(t["id"]), "task_title": t["title"]},
-                "mods": {
-                    "cmd": {
-                        "subtitle": f"Complete task: '{t['title']}'",
-                        "variables": {"action": "complete", "task_id": str(t["id"]), "task_title": t["title"]},
-                    },
-                    "alt": {
-                        "subtitle": f"Reschedule task: '{t['title']}'",
-                        "arg": "",
-                        "variables": {"task_id": str(t["id"]), "task_title": t["title"]},
-                    },
-                    **snooze_mods(t),
-                },
+                "mods": task_mods(t),
                 "text": {"copy": details, "largetype": details},
+                "icon": {"path": "icon.png"},
             }
         )
     if not items:
@@ -2421,7 +2553,19 @@ def undo_snapshot(task):
 
 
 def record_undo(task_id, title, verb, snapshot):
-    entry = {"task_id": str(task_id), "title": title, "verb": verb, "prev": snapshot, "at": time.time()}
+    write_undo({"task_id": str(task_id), "title": title, "verb": verb, "prev": snapshot, "at": time.time()})
+
+
+def record_undo_batch(sink, verb):
+    """One undo entry covering every task a batch action changed."""
+    if len(sink) == 1:
+        record_undo(sink[0]["task_id"], sink[0]["title"], verb, sink[0]["prev"])
+    elif sink:
+        items = [{"task_id": s["task_id"], "prev": s["prev"]} for s in sink]
+        write_undo({"items": items, "title": plural_tasks(len(sink)), "verb": verb, "at": time.time()})
+
+
+def write_undo(entry):
     tmp = data_path(f"undo.json.tmp.{os.getpid()}")
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(entry, f)
@@ -2458,7 +2602,7 @@ def undo_items():
     return [
         {
             "uid": "undo-last",
-            "title": f"Undo: {entry['verb']} '{entry['title']}'",
+            "title": f"Undo: {entry['verb']} " + (entry["title"] if entry.get("items") else f"'{entry['title']}'"),
             "subtitle": f"{ago.capitalize()} · ↩ to undo · ⌥ to dismiss",
             "arg": "undo",
             "variables": {"action": "undo"},
@@ -2480,15 +2624,29 @@ def undo_last():
     entry = load_undo()
     if not entry:
         return "Nothing to undo."
-    task_id, prev = entry["task_id"], entry["prev"]
-    task = fetch_task(task_id)
-    task.update(prev)
-    fresh = api_request("POST", f"/tasks/{task_id}", body=task) or {}
-    if bool(fresh.get("done")) != bool(prev.get("done")) or not same_due(fresh.get("due_date"), prev.get("due_date")):
-        raise ApiError(f"Undo on task {task_id} did not persist. Check Vikunja directly.")
-    clear_undo()
+    items = entry.get("items") or [{"task_id": entry["task_id"], "prev": entry["prev"]}]
+    remaining, fresh = [], {}
+    for item in items:
+        task_id, prev = item["task_id"], item["prev"]
+        try:
+            task = fetch_task(task_id)
+            task.update(prev)
+            fresh = api_request("POST", f"/tasks/{task_id}", body=task) or {}
+            if bool(fresh.get("done")) != bool(prev.get("done")) or not same_due(fresh.get("due_date"), prev.get("due_date")):
+                raise ApiError(f"Undo on task {task_id} did not persist. Check Vikunja directly.")
+        except ApiError:
+            if len(items) == 1:
+                raise
+            remaining.append(item)
     invalidate_task_caches()
     trigger_bg_refresh("tasks", configured_range())
+    if remaining:
+        # Keep the failed ones so a second undo can retry them.
+        write_undo({**entry, "items": remaining, "title": plural_tasks(len(remaining))})
+        return f"Undo failed for {plural_tasks(len(remaining))} of {len(items)}; try undo again or check Vikunja."
+    clear_undo()
+    if len(items) > 1:
+        return f"Undone: {entry['verb']} {entry['title']}"
     return f"Undone: {entry['verb']} '{entry['title']}' (due: {relative_due_label(fresh.get('due_date'))})"
 
 
@@ -2682,6 +2840,7 @@ def main():
     dispatch = {
         "list": lambda: cmd_list(query),
         "dispatch": cmd_dispatch,
+        "batch-files": lambda: cmd_batch_files(sys.argv[2:]),
         "due-tasks": lambda: cmd_due_tasks(query),
         "due-options": lambda: cmd_due_options(query),
         "apply-due": cmd_apply_due,
