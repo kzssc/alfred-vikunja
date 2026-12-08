@@ -62,7 +62,7 @@ Manage, search, reschedule, and create [Vikunja](https://vikunja.io) tasks direc
   - Results are ranked: titles that start with your search first, then titles with a word starting with it (`gar` → "Charge Garmin"), then matches inside a word ("Re**gar**ding"), then label matches. Ties keep the grouped due-date order.
 
 - **Actions on Highlighted Task**:
-  - `↩` (Enter): Open task in browser (if the title is a URL, also opens that URL).
+  - `↩` (Enter): Open task in browser (also opens any URL in the title).
   - `⌘↩` (Cmd+Enter): Mark task as complete. For a repeating task, the notification shows when it's next due.
   - `⌥↩` (Option+Enter): Reschedule task.
   - `⌃↩` (Control+Enter): Snooze 1 day. `⇧↩` (Shift+Enter): Snooze 1 week. The new due date is that many days after the current due date, or after today if the task is overdue or has no due date. It keeps the task's time of day (18:00 when it had none).

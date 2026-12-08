@@ -1793,24 +1793,44 @@ def cmd_list(query):
     alfred_output(pending_rows + items, cache_seconds=None if pending_rows else cache_ttl())
 
 
-_TITLE_URL_RE = re.compile(r"^(?:https?://|www\.)\S+$", re.IGNORECASE)
+_TITLE_URL_RE = re.compile(r"(?<![\w@/.])(?:https?://|www\.)[^\s<>\"]+", re.IGNORECASE)
 
 
-def title_url(title):
-    """Return the URL if a task title is nothing but a URL, else None."""
-    title = (title or "").strip()
-    if not _TITLE_URL_RE.match(title):
-        return None
-    return title if "://" in title else f"https://{title}"
+def _trim_url(url):
+    # Drop sentence punctuation stuck to the end ("see https://x.com."), and
+    # closing brackets only when unbalanced, so wiki-style "(foo)" paths survive.
+    while url:
+        last = url[-1]
+        if last in ".,;:!?'":
+            url = url[:-1]
+        elif last in ")]}" and url.count(last) > url.count({")": "(", "]": "[", "}": "{"}[last]):
+            url = url[:-1]
+        else:
+            break
+    return url
+
+
+def title_urls(title):
+    """Return every URL found in a task title (in order, de-duplicated)."""
+    links = []
+    for m in _TITLE_URL_RE.finditer(title or ""):
+        url = _trim_url(m.group(0))
+        if not url or url.lower().rstrip("/") in ("http:", "https:", "www."):
+            continue
+        if "://" not in url:
+            url = f"https://{url}"
+        if url not in links:
+            links.append(url)
+    return links
 
 
 def open_task(task_id, title):
-    """Open the task page; if the title is a URL, open that URL as well."""
+    """Open the task page, plus any URLs contained in the title."""
     subprocess.run(["open", f"{web_base()}/tasks/{task_id}"], check=False)
-    link = title_url(title)
-    if link:
+    links = title_urls(title)
+    for link in links:
         subprocess.run(["open", link], check=False)
-    return link
+    return links
 
 
 def cmd_dispatch():
@@ -1902,10 +1922,10 @@ def cmd_dispatch():
         print(f"Completed: {title}")
         return
 
-    # default: open in browser (plus the title itself when it's a URL)
-    link = open_task(task_id, task_title)
+    # default: open in browser (plus any URLs in the title)
+    links = open_task(task_id, task_title)
     title = task_title or f"Task {task_id}"
-    print(f"Opened link + task: {title}" if link else f"Opened in browser: {title}")
+    print(f"Opened link + task: {title}" if links else f"Opened in browser: {title}")
 
 
 def cmd_due_tasks(query):
