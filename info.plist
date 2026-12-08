@@ -789,7 +789,7 @@ Manage, search, reschedule, and create Vikunja tasks directly from Alfred with i
 - **Fallback Quick-Create**:
   - If no tasks match your search query, press `↩` (Enter) on the fallback item to instantly create the task in your default project!
 - **Actions on any Task**:
-  - `↩` (Enter): Open task in browser.
+  - `↩` (Enter): Open task in browser (if the title is a URL, also opens that URL).
   - `⌘↩` (Cmd+Enter): Mark task as complete.
   - `⌥↩` (Option+Enter): Reschedule task (pick or type a new due date).
   - `⌘C`: Copy full task details (dates, repetition, priority, labels, URL, etc.).

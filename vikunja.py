@@ -1793,6 +1793,26 @@ def cmd_list(query):
     alfred_output(pending_rows + items, cache_seconds=None if pending_rows else cache_ttl())
 
 
+_TITLE_URL_RE = re.compile(r"^(?:https?://|www\.)\S+$", re.IGNORECASE)
+
+
+def title_url(title):
+    """Return the URL if a task title is nothing but a URL, else None."""
+    title = (title or "").strip()
+    if not _TITLE_URL_RE.match(title):
+        return None
+    return title if "://" in title else f"https://{title}"
+
+
+def open_task(task_id, title):
+    """Open the task page; if the title is a URL, open that URL as well."""
+    subprocess.run(["open", f"{web_base()}/tasks/{task_id}"], check=False)
+    link = title_url(title)
+    if link:
+        subprocess.run(["open", link], check=False)
+    return link
+
+
 def cmd_dispatch():
     action = env("action", "open")
     task_id = env("task_id")
@@ -1808,8 +1828,7 @@ def cmd_dispatch():
             new_title, due_date=new_due if new_due else None, repeat_mode=env("new_repeat_mode") or None
         )
         if action == "create-open":
-            url = f"{web_base()}/tasks/{task['id']}"
-            subprocess.run(["open", url], check=False)
+            open_task(task["id"], task.get("title") or new_title)
         rep_lbl = format_repeat(task.get("repeat_after", 0), task.get("repeat_mode", 0))
         due_lbl = f" (due: {relative_due_label(task.get('due_date'))}{' · ' + rep_lbl if rep_lbl else ''})" if new_due else ""
         print(f"Created: {task.get('title')}{due_lbl}")
@@ -1883,11 +1902,10 @@ def cmd_dispatch():
         print(f"Completed: {title}")
         return
 
-    # default: open in browser
-    url = f"{web_base()}/tasks/{task_id}"
-    subprocess.run(["open", url], check=False)
+    # default: open in browser (plus the title itself when it's a URL)
+    link = open_task(task_id, task_title)
     title = task_title or f"Task {task_id}"
-    print(f"Opened in browser: {title}")
+    print(f"Opened link + task: {title}" if link else f"Opened in browser: {title}")
 
 
 def cmd_due_tasks(query):
