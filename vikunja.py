@@ -1258,6 +1258,20 @@ def relative_due_label(due_date_str):
     return due_local.strftime("%b %d")
 
 
+def friendly_date(dt):
+    """'Today 18:00' / 'Tomorrow 09:00' / 'Friday, Dec 12 18:00' for a local datetime."""
+    dt = dt.astimezone()
+    days = (dt.date() - now_local().date()).days
+    time_part = dt.strftime("%H:%M")
+    if days == 0:
+        return f"Today {time_part}"
+    if days == 1:
+        return f"Tomorrow {time_part}"
+    if days == -1:
+        return f"Yesterday {time_part}"
+    return dt.strftime("%A, %b %d ") + time_part
+
+
 def format_datetime_str(dt_str):
     if not dt_str or dt_str.startswith("0001-01-01"):
         return None
@@ -1824,7 +1838,7 @@ def cmd_list(query):
                 if parsed_due is not None:
                     create_title = parsed_title
                     due_iso = parsed_due.isoformat()
-                    due_label = parsed_due.strftime("%a %b %d %H:%M")
+                    due_label = friendly_date(parsed_due)
                 else:
                     create_title = task_title
                     due_target = range_due_target(active_range)
@@ -1864,7 +1878,7 @@ def cmd_list(query):
                 variables = {"action": "create", "new_title": create_title}
                 if parsed_due is not None:
                     variables["new_due"] = parsed_due.isoformat()
-                    subtitle = f"Press ↩ to create, due {parsed_due.strftime('%a %b %d %H:%M')}"
+                    subtitle = f"Press ↩ to create, due {friendly_date(parsed_due)}"
                 else:
                     subtitle = "No matching tasks found · Press ↩ to create in default project"
                 items.append(
@@ -1892,7 +1906,7 @@ def cmd_list(query):
         variables = {"action": "create", "new_title": create_title}
         if parsed_due is not None:
             variables["new_due"] = parsed_due.isoformat()
-            subtitle = f"Press ↩ to create, due {parsed_due.strftime('%a %b %d %H:%M')}"
+            subtitle = f"Press ↩ to create, due {friendly_date(parsed_due)}"
         else:
             subtitle = "Press ↩ to create in default project"
         items.append(
@@ -2143,7 +2157,7 @@ def cmd_due_options(query):
     elif parsed is not None:
         items.append(
             {
-                "title": f"Set due date to {parsed.strftime('%A, %b %d %H:%M')}",
+                "title": f"Set due date to {friendly_date(parsed)}",
                 "subtitle": f"For '{task_title}'",
                 "arg": parsed.isoformat(),
             }
