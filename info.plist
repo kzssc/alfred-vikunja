@@ -894,7 +894,7 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>script</key>
-				<string>/usr/bin/env python3 vikunja.py batch-files "$1"</string>
+				<string>/usr/bin/env python3 vikunja.py batch-files "$@"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>
