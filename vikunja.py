@@ -1656,8 +1656,7 @@ def run_batch(action, tasks, new_due=None):
     titles = dict(tasks)
     ids = [tid for tid, _ in tasks]
     if action == "batch-open":
-        for tid in ids:
-            open_task(tid, titles.get(tid, ""))
+        open_urls([u for tid in ids for u in task_open_urls(tid, titles.get(tid, ""))])
         return f"Opened {plural_tasks(len(ids))}"
 
     verbs = {"batch-complete": "completed", "batch-snooze": "snoozed", "batch-reschedule": "rescheduled"}
@@ -1956,13 +1955,23 @@ def title_urls(title):
     return links
 
 
+def task_open_urls(task_id, title):
+    """The task page followed by any URLs contained in the title."""
+    return [f"{web_base()}/tasks/{task_id}"] + title_urls(title)
+
+
+def open_urls(urls):
+    """Open URLs with a single `open` call. Firing one `open` per URL in quick succession
+    lets the browser drop all but one of them (especially while it is still launching)."""
+    urls = list(dict.fromkeys(u for u in urls if u))
+    if urls:
+        subprocess.run(["open", *urls], check=False)
+
+
 def open_task(task_id, title):
     """Open the task page, plus any URLs contained in the title."""
-    subprocess.run(["open", f"{web_base()}/tasks/{task_id}"], check=False)
-    links = title_urls(title)
-    for link in links:
-        subprocess.run(["open", link], check=False)
-    return links
+    open_urls(task_open_urls(task_id, title))
+    return title_urls(title)
 
 
 def complete_task(task_id, fallback_title="", undo_sink=None):
