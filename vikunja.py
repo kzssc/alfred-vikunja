@@ -429,6 +429,9 @@ def optimistic_add_task(task):
     tid = task["id"]
     for pattern in ("tasks_*.json", "scope_tasks_*.json"):
         for path in glob.glob(cache_path(pattern)):
+            scope = re.fullmatch(r"scope_tasks_(-?\d+)\.json", os.path.basename(path))
+            if scope and int(scope.group(1)) != task.get("project_id"):
+                continue  # another project, or a saved filter we can't evaluate locally
             try:
                 with open(path, "r", encoding="utf-8") as f:
                     tasks = json.load(f)
@@ -1492,6 +1495,7 @@ def add_repeat_alternatives(items):
             out.append(item)
             continue
         main, _ = split_notes(variables["new_title"])
+        main = extract_project_tag(main)[0] or main  # a trailing '/project' would hide the repeat
         _, from_due, _ = extract_repeat_from_title(main)
         _, after_done, _ = extract_repeat_from_title(main, after_done=True)
         if from_due is None:
@@ -1772,6 +1776,115 @@ def search_tasks(tasks, query, labels=False):
     return [t for _, t in sorted(ranked, key=lambda rt: rt[0])]
 
 
+def task_row(t, proj, show_project=True):
+    """One task as an Alfred row: ↩ opens it, ⌘ completes, ⌥ reschedules, ⌃/⇧ snooze."""
+    proj_title = proj.get("title", f"Project {t['project_id']}")
+    due_label = relative_due_label(t.get("due_date"))
+    rep = format_repeat(t.get("repeat_after", 0), t.get("repeat_mode", 0))
+    parts = [due_label] + ([rep] if rep else []) + ([proj_title] if show_project else [])
+    details = task_details_text(t, proj_title)
+    return {
+        "title": t["title"],
+        "subtitle": " · ".join(parts),
+        "arg": str(t["id"]),
+        **task_file_fields(t),
+        "autocomplete": t["title"],
+        "variables": {"action": "open", "task_id": str(t["id"]), "task_title": t["title"]},
+        "mods": task_mods(t),
+        "text": {"copy": details, "largetype": details},
+        **project_icon(proj, t.get("due_date")),
+    }
+
+
+# 'v /superm' or 'v @superm' as the first word opens that project.
+PROJECT_NAV_RE = re.compile(r"^[@/]\S*$")
+
+
+def project_candidates(tag, projects):
+    """Active, real projects (not saved filters) whose name could be what `tag` means."""
+    projects = [p for p in projects if p["id"] > 0 and not p.get("is_archived")]
+    key = _norm_project_name(tag)
+    if not key:
+        return sorted(projects, key=lambda p: p["title"].lower())
+    try:
+        best = match_project(tag, projects)
+    except ConfigError:
+        best = None
+    if best is not None:
+        return [best]
+    named = [(p, _norm_project_name(p["title"])) for p in projects]
+    hits = [p for p, n in named if key in n]
+    return sorted(hits, key=lambda p: (not _norm_project_name(p["title"]).startswith(key), p["title"].lower()))
+
+
+def cmd_project_view(tag_token, rest):
+    """'v /proj' lists matching projects, or the project's open tasks when only one fits.
+
+    Inside a project, the rest of the query filters its tasks, and a create row adds the rest
+    as a new task in that project (with any due date / repeat it ends with).
+    """
+    sigil, tag = tag_token[0], tag_token[1:]
+    candidates = project_candidates(tag, fetch_projects())
+
+    if len(candidates) != 1:
+        if not candidates:
+            alfred_output([{
+                "title": f"No project matches '{tag}'",
+                "subtitle": "Type 'v /' to list all projects",
+                "valid": False,
+            }])
+            return
+        items = []
+        for p in candidates:
+            compact = re.sub(r"\s+", "", p["title"])
+            go = f"{sigil}{compact} "
+            items.append({
+                "uid": f"project-nav-{p['id']}",
+                "title": p["title"],
+                "subtitle": "↩ or ⇥ to open this project's tasks",
+                "autocomplete": go + rest if rest else go,
+                "valid": False,
+                **project_icon(p),
+            })
+        alfred_output(items)
+        return
+
+    project = candidates[0]
+    tasks = fetch_scope_tasks(project["id"])
+    items = [task_row(t, project, show_project=False) for t in search_tasks(tasks, rest.lower(), labels=True)]
+
+    if rest:
+        parsed_title, parsed_due = extract_due_from_title(rest)
+        create_title = parsed_title if parsed_due is not None else rest
+        main, notes = split_notes(create_title)
+        new_title = f"{tag_token} {main}" + (f" -- {notes}" if notes else "")
+        variables = {"action": "create", "new_title": new_title}
+        if parsed_due is not None:
+            variables["new_due"] = parsed_due.isoformat()
+            subtitle = f"Press ↩ to create, due {friendly_date(parsed_due)}"
+        else:
+            subtitle = "Press ↩ to create · end with a date (14d, fri, tomorrow 9am) to set one"
+        row = {
+            "uid": f"fallback-create-project-{project['id']}-{rest}",
+            "title": f"Create task: '{new_title}'",
+            "subtitle": subtitle,
+            "arg": "create",
+            "variables": variables,
+            "valid": True,
+        }
+        items = [row] + items if not items else items + [row]
+    elif not items:
+        items.append({
+            "title": f"No open tasks in '{project['title']}'",
+            "subtitle": "Type a title to add one, e.g. 'Milk 14d'",
+            "valid": False,
+            **project_icon(project),
+        })
+
+    items = add_create_open_mod(add_create_preview(add_repeat_alternatives(items)))
+    alfred_output(items, cache_seconds=cache_ttl())
+
+
 def cmd_list(query):
     raw_query = normalize_query_text((query or "").strip())
     parts = raw_query.split(None, 1)
@@ -1796,6 +1909,10 @@ def cmd_list(query):
         text_filter = raw_query.lower()
         is_scoped_range = False
 
+    if PROJECT_NAV_RE.match(first):
+        cmd_project_view(first, raw_rest)
+        return
+
     pending_rows = (undo_items() + pending_items()) if not raw_query else []
     try:
         tasks = fetch_tasks(active_range)
@@ -1808,26 +1925,7 @@ def cmd_list(query):
 
     items = []
     for t in search_tasks(tasks, text_filter, labels=True):
-        proj = projects.get(t["project_id"], {})
-        proj_title = proj.get("title", f"Project {t['project_id']}")
-        due_label = relative_due_label(t.get("due_date"))
-        rep = format_repeat(t.get("repeat_after", 0), t.get("repeat_mode", 0))
-        parts = [due_label] + ([rep] if rep else []) + [proj_title]
-        subtitle = " · ".join(parts)
-        details = task_details_text(t, proj_title)
-        items.append(
-            {
-                "title": t["title"],
-                "subtitle": subtitle,
-                "arg": str(t["id"]),
-                **task_file_fields(t),
-                "autocomplete": t["title"],
-                "variables": {"action": "open", "task_id": str(t["id"]), "task_title": t["title"]},
-                "mods": task_mods(t),
-                "text": {"copy": details, "largetype": details},
-                **project_icon(proj, t.get("due_date")),
-            }
-        )
+        items.append(task_row(t, projects.get(t["project_id"], {})))
 
     if not items:
         if is_scoped_range:
