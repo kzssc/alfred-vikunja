@@ -814,9 +814,18 @@ def range_due_target(range_key):
     return today_evening
 
 
+_MERIDIEM_RE = re.compile(r"(\d)(?:\s*([ap])\.m\.?|\s+([ap])m\b|([ap])\b)", re.IGNORECASE)
+
+
+def normalize_meridiem(text):
+    """'2 pm', '2 p.m.', '2p.m.', '2p' -> '2pm' (and the same for am), so 12-hour times
+    written any common way parse. A lone 'a'/'p' only counts when attached to the number."""
+    return _MERIDIEM_RE.sub(lambda m: m.group(1) + (m.group(2) or m.group(3) or m.group(4)).lower() + "m", text)
+
+
 def parse_time_component(time_str):
-    """Parses strings like '5pm', '5:30pm', '17:00', '9am', 'noon', 'midnight'."""
-    s = time_str.strip().lower()
+    """Parses strings like '5pm', '5 p.m.', '5:30pm', '17:00', '9am', 'noon', 'midnight'."""
+    s = normalize_meridiem(time_str.strip().lower())
     if s in ("noon", "midday"):
         return (12, 0)
     if s in ("midnight",):
@@ -886,7 +895,8 @@ def parse_time_range(token):
     """'10-12', '10:30-12', '9am-1pm', '2-4pm', '22:00-01:00' -> ((h, m), (h, m)), else None.
 
     Bare hours are 24-hour. A start without am/pm borrows the end's ('2-4pm' is 14-16),
-    unless that would put it after the end ('11-1pm' is 11am-1pm).
+    unless that would put it after the end ('11-1pm' is 11am-1pm); an end without am/pm
+    likewise follows the start ('2pm-4' is 14-16, '10am-2' is 10-14).
     """
     m = TIME_RANGE_RE.match(token)
     if not m:
@@ -895,7 +905,8 @@ def parse_time_range(token):
     end = _range_time(b)
     if end is None:
         return None
-    if b.endswith(("am", "pm")) and not a.endswith(("am", "pm")):
+    has_a, has_b = a.endswith(("am", "pm")), b.endswith(("am", "pm"))
+    if has_b and not has_a:
         start = _range_time(a, b[-2:])
         if start is not None and start > end:
             start = _range_time(a, "am" if b.endswith("pm") else "pm")
@@ -903,6 +914,12 @@ def parse_time_range(token):
         start = _range_time(a)
     if start is None:
         return None
+    if has_a and not has_b:
+        # '2pm-4' is 14-16 and '10am-2' is 10-14: the end takes whichever half of the day
+        # puts it after the start.
+        same = _range_time(b, a[-2:])
+        other = _range_time(b, "am" if a.endswith("pm") else "pm")
+        end = same if same is not None and same > start else (other or end)
     return start, end
 
 
@@ -912,7 +929,7 @@ def parse_due_range(text_lower):
     A range with no date in front must show it's a time (':' or am/pm), so titles such as
     'Read chapters 1-2' keep their numbers.
     """
-    text_lower = re.sub(r"(\d(?:am|pm)?)\s+[-–—]\s+(?=\d)", r"\1-", text_lower)
+    text_lower = re.sub(r"(\d(?:am|pm)?)\s*(?:[-–—]|\s(?:to|until|till)\s)\s*(?=\d)", r"\1-", text_lower)
     tokens = text_lower.replace(" at ", " ").split()
     if not tokens:
         return None
@@ -1094,6 +1111,7 @@ def parse_due_date(text):
     raw = text.strip()
     if not raw:
         return None
+    raw = normalize_meridiem(raw)
     text_lower = raw.lower()
     for prefix in ("on ", "at "):
         if text_lower.startswith(prefix):
@@ -1106,7 +1124,7 @@ def parse_due_date(text):
         return "CLEAR"
 
     # 0. Time window (e.g. "tomorrow 10-12", "fri 9am-1pm", "14:00-15:30")
-    if re.search(r"\d(?:am|pm)?\s*[-–—]\s*\d", text_lower):
+    if re.search(r"\d(?:am|pm)?\s*(?:[-–—]|\s(?:to|until|till)\s)\s*\d", text_lower):
         rng = parse_due_range(text_lower)
         if rng is not None:
             return rng

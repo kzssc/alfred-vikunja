@@ -89,7 +89,7 @@ Manage, search, reschedule, and create [Vikunja](https://vikunja.io) tasks direc
   - If no tasks match your search query, press `↩` on the fallback item to create the task immediately.
   - Add `@ProjectName` (or `/ProjectName`) anywhere in the query to create the task in that project instead of your default (e.g. `v Buy milk @Groceries` or `v Buy milk /Groceries`). Matching is fuzzy: `/towatch` finds "To Watch" (see `vadd` below for the rules).
   - Add a trailing date/time expression to set the due date on creation (e.g. `v Buy milk tomorrow`, `v Call dentist next friday 2pm`). It's stripped from the title automatically.
-  - Give a time window instead of a single time to set a duration: `v Groceries /groc tomorrow 10-12` is due tomorrow 10:00, with start 10:00 and end 12:00. Also `fri 9am-1pm`, `2-4pm` (14:00-16:00), `10:30-12`, `22-1` (ends after midnight). Bare hours are 24-hour. A window with no date in front needs a `:` or am/pm (`14:00-15:30`), so titles like `Read chapters 1-2` aren't touched. Task rows show the end time: `Tomorrow 10:00–12:00`.
+  - Give a time window instead of a single time to set a duration: `v Groceries /groc tomorrow 10-12` is due tomorrow 10:00, with start 10:00 and end 12:00. Also `fri 9am-1pm`, `2pm to 4pm`, `2-4pm` / `2pm-4` (both 14:00-16:00), `10am-2` (10:00-14:00), `10:30-12`, `22-1` (ends after midnight). Bare hours are 24-hour; when only one side has am/pm, the other side follows it. A window with no date in front needs a `:` or am/pm (`14:00-15:30`), so titles like `Read chapters 1-2` aren't touched. Task rows show the end time: `Tomorrow 10:00–12:00`.
   - Press `⌘↩` on the create item to create the task and open it in your browser, for tasks you want to flesh out.
   - Add notes after a standalone `--` (e.g. `v Call dentist friday -- ask about the invoice`). Everything after it becomes the task description. Tags, dates and repeats are read only from the part before `--`.
   - Pasting several lines works too: the first line becomes the title and the rest the description. A trailing `/project`, date or `every ...` after the pasted text still applies to the task. Titles are capped at 1000 characters; any excess moves to the description.
@@ -114,6 +114,7 @@ Searches across all open tasks to pick one and assign a new due date or time:
 - Quick presets: `In 1 hour`, `In 3 hours`, `Tonight (20:00)`, `Tomorrow (18:00)`, `This weekend`, `Next week`, `Clear due date`.
 - Relative times: `in 9 hours`, `9h`, `in 30 mins`, `in 2h 30m`, `+9h`.
 - Specific times today: `5pm`, `17:30`, `noon`, `tonight`.
+- 12-hour times can be written `5pm`, `5 pm`, `5p`, `5 p.m.`, `5:30pm` or `5.30 pm`, anywhere a time is accepted.
 - Day + time combinations: `tomorrow 9am`, `tomorrow 15:30`, `friday 2pm`.
 - Relative dates: `+3d`, `tomorrow`, `friday`, `weekend`.
 - Explicit dates: `2026-09-01 15:30`, `2026-09-01`, `01/12` (day/month; falls back to month/day when invalid, e.g. `12/25`), `dec` / `december` (1st of the month).
