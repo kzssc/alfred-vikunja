@@ -77,7 +77,7 @@ Manage, search, reschedule, and create [Vikunja](https://vikunja.io) tasks direc
   - Descriptions are shown as plain text: line breaks are kept, links become `text (URL)`, and other formatting is dropped.
 
 - **Batch Actions (Alfred's File Buffer)**:
-  - Task rows behave like files for Alfred's buffer: `⌥↓` adds the highlighted task and moves down, `⌥↑` adds it and moves up, `⌥←` removes the last one added. This works in `v` and `vfilter`, and you can mix tasks from different searches.
+  - Task rows behave like files for Alfred's buffer: `⌥↓` adds the highlighted task and moves down, `⌥↑` adds it and moves up, `⌥←` removes the last one added. This works in `v` and `vproject`, and you can mix tasks from different searches.
   - Press `→` to open the actions for everything in the buffer and pick **Vikunja: Complete tasks**, **Snooze tasks 1 day**, **Snooze tasks 1 week**, **Reschedule tasks…** (pick one date for all) or **Open tasks** (also opens any URLs in their titles). These actions only appear for Vikunja tasks, not for ordinary files.
   - A batch complete, snooze or reschedule can be undone in one go from the Undo row. If some tasks fail, the notification lists them and the rest still go through.
   - Needs Alfred's buffer turned on (Alfred Preferences > Features > File Search > Buffer). Behind the scenes, each task row points to a small `<id>.vikunjatask` file in the workflow's cache folder; Quick Look on a task shows its Vikunja page.
@@ -120,17 +120,12 @@ Searches across all open tasks to pick one and assign a new due date or time:
 
 ---
 
-### `vfilter` — Browse Projects & Saved Filters
+### `vproject` (or `vlist`) — Browse Projects & Saved Filters
 
-Browse tasks scoped to specific Projects or Saved Filters:
-- Selecting a project/filter lists its open tasks.
-- `↩` opens in browser; `⌘↩` marks as complete; `⌥↩` reschedules.
-
----
-
-### `vproject` — Set Default Project
-
-Lists active projects. Selecting one sets it as your Vikunja account's default project.
+Lists your projects and saved filters (`vlist` is the same thing, from when Vikunja called projects "lists"):
+- `↩` on a project or filter lists its open tasks. Type to filter them; `↩` opens, `⌘↩` completes, `⌥↩` reschedules, `⌃↩`/`⇧↩` snooze.
+- In a project, typing something that isn't a task offers to create it there, with the same date, repeat and `-- notes` rules as quick-create (e.g. `Chucrut 14d`).
+- `⌘↩` on a project sets it as your Vikunja account's default project for new tasks (marked "(default)").
 
 ---
 

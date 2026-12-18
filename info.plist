@@ -59,6 +59,16 @@
 				<key>vitoclose</key>
 				<false/>
 			</dict>
+			<dict>
+				<key>destinationuid</key>
+				<string>707F17CE-C538-4519-BDF7-1B258999B4D3</string>
+				<key>modifiers</key>
+				<integer>1048576</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
 		</array>
 		<key>24DD92EA-05B4-4010-8DBB-94270DB0AFDB</key>
 		<array>
@@ -139,19 +149,6 @@
 				<string>30B334C4-2C03-4513-BC87-C834339215B4</string>
 				<key>modifiers</key>
 				<integer>524288</integer>
-				<key>modifiersubtext</key>
-				<string></string>
-				<key>vitoclose</key>
-				<false/>
-			</dict>
-		</array>
-		<key>5B063990-17C4-407E-AF91-2D05A45A9DE2</key>
-		<array>
-			<dict>
-				<key>destinationuid</key>
-				<string>707F17CE-C538-4519-BDF7-1B258999B4D3</string>
-				<key>modifiers</key>
-				<integer>0</integer>
 				<key>modifiersubtext</key>
 				<string></string>
 				<key>vitoclose</key>
@@ -243,6 +240,29 @@
 				<string>5AD571DB-75F8-42FC-9F49-83D0CE3C18A3</string>
 				<key>modifiers</key>
 				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>CB0DBC2D-C757-4A8D-9489-9D5D94F568F5</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>54628358-50F8-4D60-B0F9-29E4FD6F645F</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+			<dict>
+				<key>destinationuid</key>
+				<string>707F17CE-C538-4519-BDF7-1B258999B4D3</string>
+				<key>modifiers</key>
+				<integer>1048576</integer>
 				<key>modifiersubtext</key>
 				<string></string>
 				<key>vitoclose</key>
@@ -367,27 +387,6 @@
 		<dict>
 			<key>config</key>
 			<dict>
-				<key>lastpathcomponent</key>
-				<false/>
-				<key>onlyshowifquerypopulated</key>
-				<false/>
-				<key>removeextension</key>
-				<false/>
-				<key>text</key>
-				<string>{query}</string>
-				<key>title</key>
-				<string>Vikunja</string>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.output.notification</string>
-			<key>uid</key>
-			<string>C3C95DD3-A844-4C23-8531-3C0278F5CF2A</string>
-			<key>version</key>
-			<integer>1</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
 				<key>concurrently</key>
 				<false/>
 				<key>escaping</key>
@@ -411,33 +410,23 @@
 		<dict>
 			<key>config</key>
 			<dict>
-				<key>action</key>
-				<integer>0</integer>
-				<key>argument</key>
-				<integer>0</integer>
-				<key>focusedappvariable</key>
+				<key>lastpathcomponent</key>
 				<false/>
-				<key>focusedappvariablename</key>
-				<string></string>
-				<key>hotkey</key>
-				<integer>15</integer>
-				<key>hotmod</key>
-				<integer>262144</integer>
-				<key>hotstring</key>
-				<string>R</string>
-				<key>leftcursor</key>
+				<key>onlyshowifquerypopulated</key>
 				<false/>
-				<key>modsmode</key>
-				<integer>0</integer>
-				<key>relatedAppsMode</key>
-				<integer>0</integer>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string>{query}</string>
+				<key>title</key>
+				<string>Vikunja</string>
 			</dict>
 			<key>type</key>
-			<string>alfred.workflow.trigger.hotkey</string>
+			<string>alfred.workflow.output.notification</string>
 			<key>uid</key>
-			<string>B8F3D142-99C1-4890-88DE-48E5862CF199</string>
+			<string>C3C95DD3-A844-4C23-8531-3C0278F5CF2A</string>
 			<key>version</key>
-			<integer>2</integer>
+			<integer>1</integer>
 		</dict>
 		<dict>
 			<key>config</key>
@@ -491,55 +480,6 @@
 		<dict>
 			<key>config</key>
 			<dict>
-				<key>alfredfiltersresults</key>
-				<false/>
-				<key>alfredfiltersresultsmatchmode</key>
-				<integer>0</integer>
-				<key>argumenttreatemptyqueryasnil</key>
-				<false/>
-				<key>argumenttrimmode</key>
-				<integer>0</integer>
-				<key>argumenttype</key>
-				<integer>1</integer>
-				<key>escaping</key>
-				<integer>102</integer>
-				<key>keyword</key>
-				<string></string>
-				<key>queuedelaycustom</key>
-				<integer>3</integer>
-				<key>queuedelayimmediatelyinitially</key>
-				<true/>
-				<key>queuedelaymode</key>
-				<integer>0</integer>
-				<key>queuemode</key>
-				<integer>1</integer>
-				<key>runningsubtext</key>
-				<string></string>
-				<key>script</key>
-				<string>/usr/bin/env python3 vikunja.py due-options "$1"</string>
-				<key>scriptargtype</key>
-				<integer>1</integer>
-				<key>scriptfile</key>
-				<string></string>
-				<key>subtext</key>
-				<string>in 9 hours, 5pm, 17:30, tomorrow 9am, friday 2pm, +3d, weekend, next week, none</string>
-				<key>title</key>
-				<string>Vikunja: pick a new due date</string>
-				<key>type</key>
-				<integer>0</integer>
-				<key>withspace</key>
-				<true/>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.input.scriptfilter</string>
-			<key>uid</key>
-			<string>30B334C4-2C03-4513-BC87-C834339215B4</string>
-			<key>version</key>
-			<integer>3</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
 				<key>lastpathcomponent</key>
 				<false/>
 				<key>onlyshowifquerypopulated</key>
@@ -557,29 +497,6 @@
 			<string>C576DB02-EE28-443E-8BCE-E1A1276E3A3D</string>
 			<key>version</key>
 			<integer>1</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>concurrently</key>
-				<false/>
-				<key>escaping</key>
-				<integer>102</integer>
-				<key>script</key>
-				<string>/usr/bin/env python3 vikunja.py apply-due "$1"</string>
-				<key>scriptargtype</key>
-				<integer>1</integer>
-				<key>scriptfile</key>
-				<string></string>
-				<key>type</key>
-				<integer>0</integer>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.action.script</string>
-			<key>uid</key>
-			<string>EA056884-45AB-4ECD-B165-B49873011635</string>
-			<key>version</key>
-			<integer>2</integer>
 		</dict>
 		<dict>
 			<key>config</key>
@@ -633,21 +550,124 @@
 		<dict>
 			<key>config</key>
 			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>/usr/bin/env python3 vikunja.py apply-due "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>EA056884-45AB-4ECD-B165-B49873011635</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
 				<key>argumenttype</key>
 				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
 				<key>keyword</key>
-				<string>vadd</string>
+				<string></string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string></string>
+				<key>script</key>
+				<string>/usr/bin/env python3 vikunja.py due-options "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
 				<key>subtext</key>
-				<string>Creates a task in your default project</string>
-				<key>text</key>
-				<string>Add a task to Vikunja</string>
+				<string>in 9 hours, 5pm, 17:30, tomorrow 9am, friday 2pm, +3d, weekend, next week, none</string>
+				<key>title</key>
+				<string>Vikunja: pick a new due date</string>
+				<key>type</key>
+				<integer>0</integer>
 				<key>withspace</key>
 				<true/>
 			</dict>
 			<key>type</key>
-			<string>alfred.workflow.input.keyword</string>
+			<string>alfred.workflow.input.scriptfilter</string>
 			<key>uid</key>
-			<string>F0BA53BB-C0E2-4784-801C-498FEB6B67F4</string>
+			<string>30B334C4-2C03-4513-BC87-C834339215B4</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>action</key>
+				<integer>0</integer>
+				<key>argument</key>
+				<integer>0</integer>
+				<key>focusedappvariable</key>
+				<false/>
+				<key>focusedappvariablename</key>
+				<string></string>
+				<key>hotkey</key>
+				<integer>15</integer>
+				<key>hotmod</key>
+				<integer>262144</integer>
+				<key>hotstring</key>
+				<string>R</string>
+				<key>leftcursor</key>
+				<false/>
+				<key>modsmode</key>
+				<integer>0</integer>
+				<key>relatedAppsMode</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.trigger.hotkey</string>
+			<key>uid</key>
+			<string>B8F3D142-99C1-4890-88DE-48E5862CF199</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<false/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string>{query}</string>
+				<key>title</key>
+				<string>Vikunja</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>6C8BC71B-0DB6-43AE-80A7-E7451750B6A4</string>
 			<key>version</key>
 			<integer>1</integer>
 		</dict>
@@ -677,21 +697,21 @@
 		<dict>
 			<key>config</key>
 			<dict>
-				<key>lastpathcomponent</key>
-				<false/>
-				<key>onlyshowifquerypopulated</key>
-				<false/>
-				<key>removeextension</key>
-				<false/>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>keyword</key>
+				<string>vadd</string>
+				<key>subtext</key>
+				<string>Creates a task in your default project</string>
 				<key>text</key>
-				<string>{query}</string>
-				<key>title</key>
-				<string>Vikunja</string>
+				<string>Add a task to Vikunja</string>
+				<key>withspace</key>
+				<true/>
 			</dict>
 			<key>type</key>
-			<string>alfred.workflow.output.notification</string>
+			<string>alfred.workflow.input.keyword</string>
 			<key>uid</key>
-			<string>6C8BC71B-0DB6-43AE-80A7-E7451750B6A4</string>
+			<string>F0BA53BB-C0E2-4784-801C-498FEB6B67F4</string>
 			<key>version</key>
 			<integer>1</integer>
 		</dict>
@@ -765,55 +785,6 @@
 				<key>queuemode</key>
 				<integer>1</integer>
 				<key>runningsubtext</key>
-				<string>Loading projects…</string>
-				<key>script</key>
-				<string>/usr/bin/env python3 vikunja.py projects "$1"</string>
-				<key>scriptargtype</key>
-				<integer>1</integer>
-				<key>scriptfile</key>
-				<string></string>
-				<key>subtext</key>
-				<string>Pick the project new tasks (vadd) should go into</string>
-				<key>title</key>
-				<string>Vikunja: set default project</string>
-				<key>type</key>
-				<integer>0</integer>
-				<key>withspace</key>
-				<true/>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.input.scriptfilter</string>
-			<key>uid</key>
-			<string>5B063990-17C4-407E-AF91-2D05A45A9DE2</string>
-			<key>version</key>
-			<integer>3</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>alfredfiltersresults</key>
-				<false/>
-				<key>alfredfiltersresultsmatchmode</key>
-				<integer>0</integer>
-				<key>argumenttreatemptyqueryasnil</key>
-				<false/>
-				<key>argumenttrimmode</key>
-				<integer>0</integer>
-				<key>argumenttype</key>
-				<integer>1</integer>
-				<key>escaping</key>
-				<integer>102</integer>
-				<key>keyword</key>
-				<string>vfilter</string>
-				<key>queuedelaycustom</key>
-				<integer>3</integer>
-				<key>queuedelayimmediatelyinitially</key>
-				<true/>
-				<key>queuedelaymode</key>
-				<integer>0</integer>
-				<key>queuemode</key>
-				<integer>1</integer>
-				<key>runningsubtext</key>
 				<string>Loading projects and filters…</string>
 				<key>script</key>
 				<string>/usr/bin/env python3 vikunja.py scopes "$1"</string>
@@ -822,9 +793,9 @@
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>Pick a project or saved filter to see and act on its open tasks</string>
+				<string>↩ browse a project or filter, add tasks with due dates · ⌘↩ set default project</string>
 				<key>title</key>
-				<string>Vikunja: browse by project or filter</string>
+				<string>Vikunja: projects</string>
 				<key>type</key>
 				<integer>0</integer>
 				<key>withspace</key>
@@ -871,9 +842,9 @@
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>↩ open · ⌘↩ complete · ⌥↩ reschedule</string>
+				<string>Type to filter or add a task (e.g. Milk 14d) · ↩ open · ⌘↩ complete · ⌥↩ reschedule</string>
 				<key>title</key>
-				<string>Vikunja: tasks in this scope</string>
+				<string>Vikunja: tasks in this project</string>
 				<key>type</key>
 				<integer>0</integer>
 				<key>withspace</key>
@@ -885,29 +856,6 @@
 			<string>54628358-50F8-4D60-B0F9-29E4FD6F645F</string>
 			<key>version</key>
 			<integer>3</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>concurrently</key>
-				<false/>
-				<key>escaping</key>
-				<integer>102</integer>
-				<key>script</key>
-				<string>/usr/bin/env python3 vikunja.py batch-files "$@"</string>
-				<key>scriptargtype</key>
-				<integer>1</integer>
-				<key>scriptfile</key>
-				<string></string>
-				<key>type</key>
-				<integer>0</integer>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.action.script</string>
-			<key>uid</key>
-			<string>F1BC51B8-0ED3-4EF4-A4AF-D6DA7A8C16B9</string>
-			<key>version</key>
-			<integer>2</integer>
 		</dict>
 		<dict>
 			<key>config</key>
@@ -947,6 +895,29 @@
 			<string>0F8C3F5E-682A-46C2-A66D-2B5E779369D2</string>
 			<key>version</key>
 			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>/usr/bin/env python3 vikunja.py batch-files "$@"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>F1BC51B8-0ED3-4EF4-A4AF-D6DA7A8C16B9</string>
+			<key>version</key>
+			<integer>2</integer>
 		</dict>
 		<dict>
 			<key>config</key>
@@ -1110,6 +1081,55 @@
 			<key>version</key>
 			<integer>1</integer>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>vlist</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Loading projects and filters…</string>
+				<key>script</key>
+				<string>/usr/bin/env python3 vikunja.py scopes "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>↩ browse a project or filter, add tasks with due dates · ⌘↩ set default project</string>
+				<key>title</key>
+				<string>Vikunja: projects</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>CB0DBC2D-C757-4A8D-9489-9D5D94F568F5</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
 	</array>
 	<key>readme</key>
 	<string># Vikunja Alfred Workflow
@@ -1194,198 +1214,198 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 		<key>0BD20E60-FED5-4D84-8421-710780FB6CA2</key>
 		<dict>
 			<key>xpos</key>
-			<real>330</real>
+			<real>330.0</real>
 			<key>ypos</key>
-			<real>1230</real>
+			<real>1230.0</real>
 		</dict>
 		<key>0F8C3F5E-682A-46C2-A66D-2B5E779369D2</key>
 		<dict>
 			<key>xpos</key>
-			<real>330</real>
+			<real>330.0</real>
 			<key>ypos</key>
-			<real>870</real>
+			<real>870.0</real>
 		</dict>
 		<key>162BB099-E269-45FC-B179-A6744C54345E</key>
 		<dict>
 			<key>xpos</key>
-			<real>40</real>
+			<real>40.0</real>
 			<key>ypos</key>
-			<real>840</real>
+			<real>840.0</real>
 		</dict>
 		<key>2042686E-0D7F-4746-86DD-742245C9144B</key>
 		<dict>
 			<key>xpos</key>
-			<real>40</real>
+			<real>40.0</real>
 			<key>ypos</key>
-			<real>680</real>
+			<real>680.0</real>
 		</dict>
 		<key>20A84D29-9CAA-419D-BB22-24F5CD59BC65</key>
 		<dict>
 			<key>xpos</key>
-			<real>520</real>
+			<real>520.0</real>
 			<key>ypos</key>
-			<real>520</real>
+			<real>520.0</real>
 		</dict>
 		<key>24DD92EA-05B4-4010-8DBB-94270DB0AFDB</key>
 		<dict>
 			<key>xpos</key>
-			<real>40</real>
+			<real>40.0</real>
 			<key>ypos</key>
-			<real>1320</real>
+			<real>1320.0</real>
 		</dict>
 		<key>30B334C4-2C03-4513-BC87-C834339215B4</key>
 		<dict>
 			<key>xpos</key>
-			<real>280</real>
+			<real>280.0</real>
 			<key>ypos</key>
-			<real>200</real>
+			<real>200.0</real>
 		</dict>
 		<key>3469D565-76B6-496E-B518-FAE3AF9870EA</key>
 		<dict>
 			<key>xpos</key>
-			<real>280</real>
+			<real>280.0</real>
 			<key>ypos</key>
-			<real>360</real>
+			<real>360.0</real>
 		</dict>
 		<key>54628358-50F8-4D60-B0F9-29E4FD6F645F</key>
 		<dict>
 			<key>xpos</key>
-			<real>280</real>
+			<real>280.0</real>
 			<key>ypos</key>
-			<real>680</real>
+			<real>680.0</real>
 		</dict>
 		<key>5AD571DB-75F8-42FC-9F49-83D0CE3C18A3</key>
 		<dict>
 			<key>xpos</key>
-			<real>40</real>
+			<real>40.0</real>
 			<key>ypos</key>
-			<real>135</real>
-		</dict>
-		<key>5B063990-17C4-407E-AF91-2D05A45A9DE2</key>
-		<dict>
-			<key>xpos</key>
-			<real>40</real>
-			<key>ypos</key>
-			<real>520</real>
+			<real>135.0</real>
 		</dict>
 		<key>66A39EE8-596A-40A7-85E3-529E54AED3ED</key>
 		<dict>
 			<key>xpos</key>
-			<real>40</real>
+			<real>40.0</real>
 			<key>ypos</key>
-			<real>1080</real>
+			<real>1080.0</real>
 		</dict>
 		<key>6C8BC71B-0DB6-43AE-80A7-E7451750B6A4</key>
 		<dict>
 			<key>xpos</key>
-			<real>520</real>
+			<real>520.0</real>
 			<key>ypos</key>
-			<real>360</real>
+			<real>360.0</real>
 		</dict>
 		<key>707F17CE-C538-4519-BDF7-1B258999B4D3</key>
 		<dict>
 			<key>xpos</key>
-			<real>280</real>
+			<real>280.0</real>
 			<key>ypos</key>
-			<real>520</real>
+			<real>520.0</real>
 		</dict>
 		<key>78F6EC02-4729-47E4-9A9D-8C1412251AB7</key>
 		<dict>
 			<key>xpos</key>
-			<real>40</real>
+			<real>40.0</real>
 			<key>ypos</key>
-			<real>200</real>
+			<real>200.0</real>
 		</dict>
 		<key>850B1A02-8FE5-4319-928D-9AEDD7D84F8F</key>
 		<dict>
 			<key>xpos</key>
-			<real>330</real>
+			<real>330.0</real>
 			<key>ypos</key>
-			<real>1110</real>
+			<real>1110.0</real>
 		</dict>
 		<key>943A6F0D-0C51-4877-A4E1-35365A074809</key>
 		<dict>
 			<key>xpos</key>
-			<real>330</real>
+			<real>330.0</real>
 			<key>ypos</key>
-			<real>1350</real>
+			<real>1350.0</real>
 		</dict>
 		<key>A1B2C3D4-E5F6-7890-ABCD-EF1234567890</key>
 		<dict>
 			<key>xpos</key>
-			<real>30</real>
+			<real>30.0</real>
 			<key>ypos</key>
-			<real>20</real>
+			<real>20.0</real>
 		</dict>
 		<key>B8F3D142-99C1-4890-88DE-48E5862CF199</key>
 		<dict>
 			<key>xpos</key>
-			<real>135</real>
+			<real>135.0</real>
 			<key>ypos</key>
-			<real>70</real>
+			<real>320.0</real>
 		</dict>
 		<key>C3C95DD3-A844-4C23-8531-3C0278F5CF2A</key>
 		<dict>
 			<key>xpos</key>
-			<real>520</real>
+			<real>520.0</real>
 			<key>ypos</key>
-			<real>40</real>
+			<real>40.0</real>
 		</dict>
 		<key>C576DB02-EE28-443E-8BCE-E1A1276E3A3D</key>
 		<dict>
 			<key>xpos</key>
-			<real>760</real>
+			<real>760.0</real>
 			<key>ypos</key>
-			<real>200</real>
+			<real>200.0</real>
+		</dict>
+		<key>CB0DBC2D-C757-4A8D-9489-9D5D94F568F5</key>
+		<dict>
+			<key>xpos</key>
+			<real>40.0</real>
+			<key>ypos</key>
+			<real>520.0</real>
 		</dict>
 		<key>D0990D66-5976-40FC-B213-9F33FC19D7CF</key>
 		<dict>
 			<key>xpos</key>
-			<real>330</real>
+			<real>330.0</real>
 			<key>ypos</key>
-			<real>990</real>
+			<real>990.0</real>
 		</dict>
 		<key>D7093B9B-EA95-4E97-990D-4F625F4282BC</key>
 		<dict>
 			<key>xpos</key>
-			<real>40</real>
+			<real>40.0</real>
 			<key>ypos</key>
-			<real>960</real>
+			<real>960.0</real>
 		</dict>
 		<key>E1B2AF8C-8F78-42F1-8A01-DB11B65ECCCB</key>
 		<dict>
 			<key>xpos</key>
-			<real>280</real>
+			<real>280.0</real>
 			<key>ypos</key>
-			<real>40</real>
+			<real>40.0</real>
 		</dict>
 		<key>E860B8AD-3968-4ABB-84FD-DAAD230EDFE4</key>
 		<dict>
 			<key>xpos</key>
-			<real>40</real>
+			<real>40.0</real>
 			<key>ypos</key>
-			<real>1200</real>
+			<real>1200.0</real>
 		</dict>
 		<key>EA056884-45AB-4ECD-B165-B49873011635</key>
 		<dict>
 			<key>xpos</key>
-			<real>520</real>
+			<real>520.0</real>
 			<key>ypos</key>
-			<real>200</real>
+			<real>200.0</real>
 		</dict>
 		<key>F0BA53BB-C0E2-4784-801C-498FEB6B67F4</key>
 		<dict>
 			<key>xpos</key>
-			<real>40</real>
+			<real>40.0</real>
 			<key>ypos</key>
-			<real>360</real>
+			<real>360.0</real>
 		</dict>
 		<key>F1BC51B8-0ED3-4EF4-A4AF-D6DA7A8C16B9</key>
 		<dict>
 			<key>xpos</key>
-			<real>520</real>
+			<real>520.0</real>
 			<key>ypos</key>
-			<real>900</real>
+			<real>900.0</real>
 		</dict>
 	</dict>
 	<key>userconfigurationconfig</key>

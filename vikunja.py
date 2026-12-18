@@ -1849,7 +1849,17 @@ def cmd_project_view(tag_token, rest):
         alfred_output(items)
         return
 
-    project = candidates[0]
+    alfred_output(project_task_items(candidates[0], rest, tag_token), cache_seconds=cache_ttl())
+
+
+def project_tag_token(project):
+    """A '/Name' tag that create_task resolves back to this project (exact match wins)."""
+    return "/" + re.sub(r"\s+", "", project["title"])
+
+
+def project_task_items(project, rest, tag_token=None):
+    """Rows for one project: its open tasks filtered by `rest`, plus a row creating `rest` in it."""
+    tag_token = tag_token or project_tag_token(project)
     tasks = fetch_scope_tasks(project["id"])
     items = [task_row(t, project, show_project=False) for t in search_tasks(tasks, rest.lower(), labels=True)]
 
@@ -1881,8 +1891,7 @@ def cmd_project_view(tag_token, rest):
             **project_icon(project),
         })
 
-    items = add_create_open_mod(add_create_preview(add_repeat_alternatives(items)))
-    alfred_output(items, cache_seconds=cache_ttl())
+    return add_create_open_mod(add_create_preview(add_repeat_alternatives(items)))
 
 
 def cmd_list(query):
@@ -2413,9 +2422,15 @@ def cmd_set_default_project():
 
 
 def cmd_scopes(query):
-    """List projects and saved filters together, to browse into either one's tasks."""
+    """List projects and saved filters together, to browse into either one's tasks.
+    ⌘↩ on a project makes it the default project for new tasks."""
     scopes = fetch_projects()
     q = (query or "").strip().lower()
+    default_id = None
+    try:
+        default_id = fetch_user().get("settings", {}).get("default_project_id")
+    except (ConfigError, ApiError):
+        pass
 
     items = []
     for s in sorted(scopes, key=lambda s: s["title"].lower()):
@@ -2423,15 +2438,28 @@ def cmd_scopes(query):
             continue
         if q and q not in s["title"].lower():
             continue
-        kind = "Filter" if s["id"] < 0 else "Project"
+        is_filter = s["id"] < 0
+        is_default = s["id"] == default_id
+        if is_filter:
+            set_default = {"subtitle": "Saved filters can't be the default project", "valid": False}
+        elif is_default:
+            set_default = {"subtitle": "Already the default project for new tasks", "valid": False}
+        else:
+            set_default = {
+                "subtitle": f"Make '{s['title']}' the default project for new tasks",
+                "variables": {"project_id": str(s["id"]), "project_title": s["title"]},
+            }
+        kind = "Filter" if is_filter else "Project"
         items.append(
             {
                 "uid": f"scope-{s['id']}",
-                "title": s["title"],
-                "subtitle": f"{kind} · browse open tasks",
+                "title": s["title"] + (" (default)" if is_default else ""),
+                "subtitle": f"{kind} · ↩ browse, add tasks with due dates" + ("" if is_filter else " · ⌘↩ set as default"),
                 "arg": "",
                 "autocomplete": s["title"],
                 "variables": {"scope_id": str(s["id"]), "scope_title": s["title"]},
+                "mods": {"cmd": set_default},
+                **({} if is_filter else project_icon(s)),
             }
         )
     if not items:
@@ -2444,6 +2472,12 @@ def cmd_scope_tasks(query):
     scope_title = env("scope_title", "this scope")
     if not scope_id:
         alfred_output([error_item("No project or filter selected.")])
+        return
+
+    project = next((p for p in fetch_projects() if str(p["id"]) == scope_id), None)
+    if project is not None and project["id"] > 0:
+        rest = normalize_query_text((query or "").strip())
+        alfred_output(project_task_items(project, rest), cache_seconds=cache_ttl())
         return
 
     tasks = fetch_scope_tasks(scope_id)
