@@ -2515,8 +2515,17 @@ def extract_due_from_title(title):
     With a repeat, the phrase stays in the returned title (create_task strips it and sets
     repeat_after) and the due date is any explicit date before it, else the first occurrence.
     Notes after a standalone '--' are left alone and kept on the returned title.
+    A '@Project'/'/Project' tag (e.g. 'Milk 14d /superm') doesn't hide the date: the date is read
+    from the title without the tag, and the tag is put back at the end for create_task.
     """
     main, notes = split_notes(title)
+    untagged, tag = extract_project_tag(main)
+    if tag and untagged:
+        rest, due = extract_due_from_title(untagged)
+        if due is not None:
+            token = list(PROJECT_TAG_RE.finditer(main))[-1].group(0).strip()  # keeps '@' or '/'
+            rest = f"{rest} {token}"
+            return (f"{rest} -- {notes}" if notes else rest), due
     bare, rep, phrase = extract_repeat_from_title(main)
     if rep is None:
         rest, due = _extract_due_from_title(main)
