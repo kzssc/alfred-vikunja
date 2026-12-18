@@ -1796,7 +1796,7 @@ def task_row(t, proj, show_project=True):
     }
 
 
-# 'v /superm' or 'v @superm' as the first word opens that project.
+# 'v /groc' or 'v @groc' as the first word opens that project.
 PROJECT_NAV_RE = re.compile(r"^[@/]\S*$")
 
 
@@ -2647,7 +2647,7 @@ def extract_due_from_title(title):
     With a repeat, the phrase stays in the returned title (create_task strips it and sets
     repeat_after) and the due date is any explicit date before it, else the first occurrence.
     Notes after a standalone '--' are left alone and kept on the returned title.
-    A '@Project'/'/Project' tag (e.g. 'Milk 14d /superm') doesn't hide the date: the date is read
+    A '@Project'/'/Project' tag (e.g. 'Milk 14d /groceries') doesn't hide the date: the date is read
     from the title without the tag, and the tag is put back at the end for create_task.
     """
     main, notes = split_notes(title)

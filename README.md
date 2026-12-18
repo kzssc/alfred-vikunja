@@ -63,9 +63,9 @@ Manage, search, reschedule, and create [Vikunja](https://vikunja.io) tasks direc
   - Results are ranked: titles that start with your search first, then titles with a word starting with it (`gar` → "Charge Garmin"), then matches inside a word ("Re**gar**ding"), then label matches. Ties keep the grouped due-date order.
 
 - **Browse a Project**:
-  - `v /superm` (or `v @superm`) as the first word opens that project's open tasks right in the `v` list. Project names match fuzzily like quick-create tags. If several projects fit (`v /super`) or you type just `v /`, you get a project list instead; `↩` or `⇥` opens the highlighted one.
+  - `v /groc` (or `v @groc`) as the first word opens that project's open tasks right in the `v` list. Project names match fuzzily like quick-create tags. If several projects fit (`v /g`) or you type just `v /`, you get a project list instead; `↩` or `⇥` opens the highlighted one.
   - All the task actions below work here (`⌥↩` reschedule, `⌘↩` complete, `⌃↩`/`⇧↩` snooze, buffer).
-  - Type after the project to filter its tasks, or to create a task in it: `v /superm Chucrut 14d` creates "Chucrut" in that project, due in 14 days. Repeats (`every week`) and notes (`-- ...`) work as in quick-create.
+  - Type after the project to filter its tasks, or to create a task in it: `v /groc Buy milk 14d` creates "Buy milk" in that project, due in 14 days. Repeats (`every week`) and notes (`-- ...`) work as in quick-create.
 
 - **Actions on Highlighted Task**:
   - `↩` (Enter): Open task in browser (also opens any URL in the title).
@@ -124,7 +124,7 @@ Searches across all open tasks to pick one and assign a new due date or time:
 
 Lists your projects and saved filters (`vlist` is the same thing, from when Vikunja called projects "lists"):
 - `↩` on a project or filter lists its open tasks. Type to filter them; `↩` opens, `⌘↩` completes, `⌥↩` reschedules, `⌃↩`/`⇧↩` snooze.
-- In a project, typing something that isn't a task offers to create it there, with the same date, repeat and `-- notes` rules as quick-create (e.g. `Chucrut 14d`).
+- In a project, typing something that isn't a task offers to create it there, with the same date, repeat and `-- notes` rules as quick-create (e.g. `Buy milk 14d`).
 - `⌘↩` on a project sets it as your Vikunja account's default project for new tasks (marked "(default)").
 
 ---
