@@ -854,6 +854,102 @@ def parse_time_component(time_str):
     return None
 
 
+class DueRange(datetime):
+    """A due datetime that also carries the end of a time window ('tomorrow 10-12').
+
+    It is the start (used as the due date); `.end` is when the window ends. Arithmetic and
+    astimezone() return plain datetimes, so read `.end` before converting.
+    """
+    end = None
+
+
+def make_due_range(start, end):
+    r = DueRange(start.year, start.month, start.day, start.hour, start.minute, tzinfo=start.tzinfo)
+    r.end = end
+    return r
+
+
+_RANGE_PART = r"\d{1,2}(?:[:.]\d{2})?(?:am|pm)?"
+TIME_RANGE_RE = re.compile(rf"^({_RANGE_PART})[-–—]({_RANGE_PART})$")
+
+
+def _range_time(s, meridiem=None):
+    if meridiem and not s.endswith(("am", "pm")):
+        s += meridiem
+    t = parse_time_component(s)
+    if t is None and s.isdigit() and int(s) <= 23:
+        t = (int(s), 0)
+    return t
+
+
+def parse_time_range(token):
+    """'10-12', '10:30-12', '9am-1pm', '2-4pm', '22:00-01:00' -> ((h, m), (h, m)), else None.
+
+    Bare hours are 24-hour. A start without am/pm borrows the end's ('2-4pm' is 14-16),
+    unless that would put it after the end ('11-1pm' is 11am-1pm).
+    """
+    m = TIME_RANGE_RE.match(token)
+    if not m:
+        return None
+    a, b = m.groups()
+    end = _range_time(b)
+    if end is None:
+        return None
+    if b.endswith(("am", "pm")) and not a.endswith(("am", "pm")):
+        start = _range_time(a, b[-2:])
+        if start is not None and start > end:
+            start = _range_time(a, "am" if b.endswith("pm") else "pm")
+    else:
+        start = _range_time(a)
+    if start is None:
+        return None
+    return start, end
+
+
+def parse_due_range(text_lower):
+    """'<date> 10-12' (or a bare '10:00-12:00') -> DueRange, else None.
+
+    A range with no date in front must show it's a time (':' or am/pm), so titles such as
+    'Read chapters 1-2' keep their numbers.
+    """
+    text_lower = re.sub(r"(\d(?:am|pm)?)\s+[-–—]\s+(?=\d)", r"\1-", text_lower)
+    tokens = text_lower.replace(" at ", " ").split()
+    if not tokens:
+        return None
+    rng = parse_time_range(tokens[-1])
+    if rng is None:
+        return None
+    (sh, sm), (eh, em) = rng
+    date_text = " ".join(tokens[:-1])
+    if not date_text and not re.search(r"[:.]|am|pm", tokens[-1]):
+        return None
+    start = parse_due_date(f"{date_text} {sh}:{sm:02d}".strip())
+    if not isinstance(start, datetime):
+        return None
+    end = start.replace(hour=eh, minute=em)
+    if end <= start:
+        end += timedelta(days=1)  # '22-1' ends after midnight
+    return make_due_range(start, end)
+
+
+def due_preview(dt):
+    """friendly_date, plus the end of a time window: 'Tomorrow 10:00–12:00'."""
+    label = friendly_date(dt)
+    end = getattr(dt, "end", None)
+    if end is not None:
+        same_day = end.astimezone().date() == dt.astimezone().date()
+        label += "–" + (end.astimezone().strftime("%H:%M") if same_day else friendly_date(end))
+    return label
+
+
+def due_variables(dt):
+    """Alfred variables carrying a parsed due date (and the end of its time window) to dispatch."""
+    out = {"new_due": dt.isoformat()}
+    if getattr(dt, "end", None) is not None:
+        out["new_end"] = dt.end.isoformat()
+    return out
+
+
 def parse_relative_duration(text):
     """
     Parses relative duration expressions like:
@@ -1008,6 +1104,12 @@ def parse_due_date(text):
 
     if text_lower in ("none", "clear", "no date", "remove", "nodate"):
         return "CLEAR"
+
+    # 0. Time window (e.g. "tomorrow 10-12", "fri 9am-1pm", "14:00-15:30")
+    if re.search(r"\d(?:am|pm)?\s*[-–—]\s*\d", text_lower):
+        rng = parse_due_range(text_lower)
+        if rng is not None:
+            return rng
 
     # 1. Relative duration (e.g. "in 9 hours", "30m", "2h30m", "+3d")
     rel_dt = parse_relative_duration(text_lower)
@@ -1776,10 +1878,26 @@ def search_tasks(tasks, query, labels=False):
     return [t for _, t in sorted(ranked, key=lambda rt: rt[0])]
 
 
+def window_end_label(t):
+    """'–12:00' when a task's due date starts a same-day time window (start = due, end set)."""
+    due, start, end = (t.get(k) or "" for k in ("due_date", "start_date", "end_date"))
+    if not due or due.startswith("0001-01-01") or not end or end.startswith("0001-01-01"):
+        return ""
+    try:
+        due_dt, start_dt, end_dt = (parse_api_datetime(x).astimezone() for x in (due, start, end))
+    except ValueError:
+        return ""
+    if start_dt != due_dt or end_dt <= due_dt or end_dt.date() != due_dt.date():
+        return ""
+    if (due_dt.date() - now_local().date()).days >= 7 or due_dt.date() < now_local().date():
+        return ""  # those labels show only a date
+    return "–" + end_dt.strftime("%H:%M")
+
+
 def task_row(t, proj, show_project=True):
     """One task as an Alfred row: ↩ opens it, ⌘ completes, ⌥ reschedules, ⌃/⇧ snooze."""
     proj_title = proj.get("title", f"Project {t['project_id']}")
-    due_label = relative_due_label(t.get("due_date"))
+    due_label = relative_due_label(t.get("due_date")) + window_end_label(t)
     rep = format_repeat(t.get("repeat_after", 0), t.get("repeat_mode", 0))
     parts = [due_label] + ([rep] if rep else []) + ([proj_title] if show_project else [])
     details = task_details_text(t, proj_title)
@@ -1870,8 +1988,8 @@ def project_task_items(project, rest, tag_token=None):
         new_title = f"{tag_token} {main}" + (f" -- {notes}" if notes else "")
         variables = {"action": "create", "new_title": new_title}
         if parsed_due is not None:
-            variables["new_due"] = parsed_due.isoformat()
-            subtitle = f"Press ↩ to create, due {friendly_date(parsed_due)}"
+            variables.update(due_variables(parsed_due))
+            subtitle = f"Press ↩ to create, due {due_preview(parsed_due)}"
         else:
             subtitle = "Press ↩ to create · end with a date (14d, fri, tomorrow 9am) to set one"
         row = {
@@ -1943,12 +2061,12 @@ def cmd_list(query):
                 parsed_title, parsed_due = extract_due_from_title(task_title)
                 if parsed_due is not None:
                     create_title = parsed_title
-                    due_iso = parsed_due.isoformat()
-                    due_label = friendly_date(parsed_due)
+                    due_vars = due_variables(parsed_due)
+                    due_label = due_preview(parsed_due)
                 else:
                     create_title = task_title
                     due_target = range_due_target(active_range)
-                    due_iso = due_target.isoformat() if isinstance(due_target, datetime) else ""
+                    due_vars = {"new_due": due_target.isoformat() if isinstance(due_target, datetime) else ""}
                     due_label = label
                 items.append(
                     {
@@ -1956,7 +2074,7 @@ def cmd_list(query):
                         "title": f"Create task: '{create_title}'",
                         "subtitle": f"Add to default project due {due_label} · ↩ to create",
                         "arg": "create",
-                        "variables": {"action": "create", "new_title": create_title, "new_due": due_iso},
+                        "variables": {"action": "create", "new_title": create_title, **due_vars},
                         "valid": True,
                     }
                 )
@@ -1983,8 +2101,8 @@ def cmd_list(query):
                 create_title = parsed_title if parsed_due is not None else task_title
                 variables = {"action": "create", "new_title": create_title}
                 if parsed_due is not None:
-                    variables["new_due"] = parsed_due.isoformat()
-                    subtitle = f"Press ↩ to create, due {friendly_date(parsed_due)}"
+                    variables.update(due_variables(parsed_due))
+                    subtitle = f"Press ↩ to create, due {due_preview(parsed_due)}"
                 else:
                     subtitle = "No matching tasks found · Press ↩ to create in default project"
                 items.append(
@@ -2011,8 +2129,8 @@ def cmd_list(query):
         create_title = parsed_title if parsed_due is not None else task_title
         variables = {"action": "create", "new_title": create_title}
         if parsed_due is not None:
-            variables["new_due"] = parsed_due.isoformat()
-            subtitle = f"Press ↩ to create, due {friendly_date(parsed_due)}"
+            variables.update(due_variables(parsed_due))
+            subtitle = f"Press ↩ to create, due {due_preview(parsed_due)}"
         else:
             subtitle = "Press ↩ to create in default project"
         items.append(
@@ -2124,18 +2242,23 @@ def cmd_dispatch():
     task_title = env("task_title")
     new_title = env("new_title")
     new_due = env("new_due")
+    new_end = env("new_end")
 
     if action in ("create", "create-open"):
         if not new_title:
             print("No task title provided.")
             return
         task, project_id = create_task_or_queue(
-            new_title, due_date=new_due if new_due else None, repeat_mode=env("new_repeat_mode") or None
+            new_title, due_date=new_due if new_due else None, repeat_mode=env("new_repeat_mode") or None,
+            end_date=new_end or None,
         )
         if action == "create-open":
             open_task(task["id"], task.get("title") or new_title)
         rep_lbl = format_repeat(task.get("repeat_after", 0), task.get("repeat_mode", 0))
-        due_lbl = f" (due: {relative_due_label(task.get('due_date'))}{' · ' + rep_lbl if rep_lbl else ''})" if new_due else ""
+        end_lbl = ""
+        if new_end and task.get("end_date") and not task["end_date"].startswith("0001-01-01"):
+            end_lbl = "–" + parse_api_datetime(task["end_date"]).astimezone().strftime("%H:%M")
+        due_lbl = f" (due: {relative_due_label(task.get('due_date'))}{end_lbl}{' · ' + rep_lbl if rep_lbl else ''})" if new_due else ""
         print(f"Created: {task.get('title')}{due_lbl}")
         return
 
@@ -2149,7 +2272,10 @@ def cmd_dispatch():
             save_pending([e for e in entries if e["id"] != entry["id"]])
             print(f"Discarded: {entry['title']}")
             return
-        task, _ = create_task(entry["title"], due_date=entry.get("due") or None, repeat_mode=entry.get("repeat_mode") or None)
+        task, _ = create_task(
+            entry["title"], due_date=entry.get("due") or None, repeat_mode=entry.get("repeat_mode") or None,
+            end_date=entry.get("end") or None,
+        )
         save_pending([e for e in load_pending() if e["id"] != entry["id"]])
         print(f"Created: {task.get('title')}")
         return
@@ -2837,13 +2963,16 @@ def save_pending(entries):
     os.replace(tmp, path)
 
 
-def queue_pending(title, due_date=None, repeat_mode=None):
+def queue_pending(title, due_date=None, repeat_mode=None, end_date=None):
     """Save a task that couldn't be sent. Resolves any trailing due date now, so a
     relative date ('tomorrow') keeps its original meaning when retried later."""
     title = normalize_query_text((title or "").strip())
     due_iso = ""
+    end_iso = end_date.isoformat() if isinstance(end_date, datetime) else (end_date or "")
     if isinstance(due_date, datetime):
         due_iso = due_date.isoformat()
+        if getattr(due_date, "end", None) is not None:
+            end_iso = due_date.end.isoformat()
     elif isinstance(due_date, str) and due_date != "CLEAR":
         due_iso = due_date
     else:
@@ -2854,19 +2983,21 @@ def queue_pending(title, due_date=None, repeat_mode=None):
             main = f"{bare} @{tag}" if tag else bare
             title = f"{main} -- {notes}" if notes else main
             due_iso = parsed_due.isoformat()
+            if getattr(parsed_due, "end", None) is not None:
+                end_iso = parsed_due.end.isoformat()
     entries = load_pending()
     if any(e["title"] == title and e.get("due", "") == due_iso and e.get("repeat_mode", "") == (repeat_mode or "") for e in entries):
         return
-    entries.append({"id": f"{int(time.time() * 1000):x}", "title": title, "due": due_iso, "repeat_mode": repeat_mode or "", "saved_at": time.time()})
+    entries.append({"id": f"{int(time.time() * 1000):x}", "title": title, "due": due_iso, "end": end_iso, "repeat_mode": repeat_mode or "", "saved_at": time.time()})
     save_pending(entries)
 
 
-def create_task_or_queue(title, due_date=None, repeat_mode=None):
+def create_task_or_queue(title, due_date=None, repeat_mode=None, end_date=None):
     """create_task, but keep the title for a later retry if the server is unreachable."""
     try:
-        return create_task(title, due_date, repeat_mode)
+        return create_task(title, due_date, repeat_mode, end_date)
     except NetworkError as e:
-        queue_pending(title, due_date, repeat_mode)
+        queue_pending(title, due_date, repeat_mode, end_date)
         raise NetworkError(f"{e}. Saved the task; open the task list to retry it.") from None
 
 
@@ -2900,7 +3031,23 @@ def pending_items():
     return items
 
 
-def create_task(title, due_date=None, repeat_mode=None):
+def _api_time(value):
+    """A datetime or ISO string as Vikunja's UTC timestamp, or None."""
+    if isinstance(value, str):
+        if not value or value == "CLEAR":
+            return None
+        try:
+            value = datetime.fromisoformat(value)
+        except ValueError:
+            return None
+    if not isinstance(value, datetime):
+        return None
+    return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def create_task(title, due_date=None, repeat_mode=None, end_date=None):
+    """Create a task. With `end_date` (or a parsed time window like 'tomorrow 10-12'), the
+    due date is also the start date and `end_date` the end date, so the task has a duration."""
     title = normalize_query_text((title or "").strip())
     title, notes = split_notes(title)
     if not title:
@@ -2915,6 +3062,7 @@ def create_task(title, due_date=None, repeat_mode=None):
         parsed_title, parsed_due = _extract_due_from_title(title)
         if parsed_due is not None:
             title, due_date = parsed_title, parsed_due
+            end_date = getattr(parsed_due, "end", None) or end_date
         elif repeat is not None:
             due_date = repeat["first_due"]
 
@@ -2966,6 +3114,10 @@ def create_task(title, due_date=None, repeat_mode=None):
                 body["due_date"] = dt.strftime("%Y-%m-%dT%H:%M:%SZ")
             except ValueError:
                 pass
+
+    start_utc, end_utc = body.get("due_date"), _api_time(end_date)
+    if start_utc and end_utc and end_utc > start_utc:
+        body["start_date"], body["end_date"] = start_utc, end_utc
 
     task = api_request("PUT", f"/projects/{project_id}/tasks", body=body)
     if not isinstance(task, dict) or "id" not in task:
