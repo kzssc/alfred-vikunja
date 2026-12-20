@@ -109,6 +109,19 @@
 				<false/>
 			</dict>
 		</array>
+		<key>3CF1016D-D176-4186-A827-3220A446FB44</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>C3C95DD3-A844-4C23-8531-3C0278F5CF2A</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
 		<key>54628358-50F8-4D60-B0F9-29E4FD6F645F</key>
 		<array>
 			<dict>
@@ -181,6 +194,19 @@
 				<false/>
 			</dict>
 		</array>
+		<key>7195346B-A48F-474C-B173-41CEF4D8B168</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>3CF1016D-D176-4186-A827-3220A446FB44</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
 		<key>78F6EC02-4729-47E4-9A9D-8C1412251AB7</key>
 		<array>
 			<dict>
@@ -220,6 +246,19 @@
 				<false/>
 			</dict>
 		</array>
+		<key>9DFE0D3A-443C-4589-BC55-282D42C4B678</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>7195346B-A48F-474C-B173-41CEF4D8B168</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
 		<key>A1B2C3D4-E5F6-7890-ABCD-EF1234567890</key>
 		<array>
 			<dict>
@@ -238,6 +277,19 @@
 			<dict>
 				<key>destinationuid</key>
 				<string>5AD571DB-75F8-42FC-9F49-83D0CE3C18A3</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>BC8FB0B1-6AAD-4224-A1AE-D071ABA24491</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>9DFE0D3A-443C-4589-BC55-282D42C4B678</string>
 				<key>modifiers</key>
 				<integer>0</integer>
 				<key>modifiersubtext</key>
@@ -1130,6 +1182,119 @@
 			<key>version</key>
 			<integer>3</integer>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>acceptsmulti</key>
+				<integer>1</integer>
+				<key>filetypes</key>
+				<array>
+					<string>dyn.ah62d4rv4ge81q4ppsz1gy2pyqf300</string>
+				</array>
+				<key>name</key>
+				<string>Vikunja: Move tasks to project…</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.trigger.action</string>
+			<key>uid</key>
+			<string>BC8FB0B1-6AAD-4224-A1AE-D071ABA24491</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argument</key>
+				<string></string>
+				<key>passthroughargument</key>
+				<false/>
+				<key>variables</key>
+				<dict>
+					<key>action</key>
+					<string>batch-move</string>
+					<key>task_files</key>
+					<string>{query}</string>
+				</dict>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.utility.argument</string>
+			<key>uid</key>
+			<string>9DFE0D3A-443C-4589-BC55-282D42C4B678</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string></string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Loading projects…</string>
+				<key>script</key>
+				<string>/usr/bin/env python3 vikunja.py move-options "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Type to filter projects</string>
+				<key>title</key>
+				<string>Vikunja: move to project</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>7195346B-A48F-474C-B173-41CEF4D8B168</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>/usr/bin/env python3 vikunja.py apply-move</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>3CF1016D-D176-4186-A827-3220A446FB44</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
 	</array>
 	<key>readme</key>
 	<string># Vikunja Alfred Workflow
@@ -1179,7 +1344,7 @@ Manage, search, reschedule, and create Vikunja tasks directly from Alfred with i
   - `↩` (Enter): Open task in browser (also opens any URL in the title).
   - `⌘↩` (Cmd+Enter): Mark task as complete.
   - `⌥↩` (Option+Enter): Reschedule task (pick or type a new due date).
-  - `⌥↓` / `⌥↑`: Add the task to Alfred's buffer (like files), then `→` on the buffer to complete, snooze, reschedule or open all buffered tasks at once.
+  - `⌥↓` / `⌥↑`: Add the task to Alfred's buffer (like files), then `→` on the buffer to complete, snooze, reschedule, move to another project or open all buffered tasks at once. Universal Actions on a single task offer the same.
   - `⌘C`: Copy full task details (dates, repetition, priority, labels, URL, etc.).
   - `⌘L`: View full task details in Large Type.
 
@@ -1267,6 +1432,13 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 			<key>ypos</key>
 			<real>360.0</real>
 		</dict>
+		<key>3CF1016D-D176-4186-A827-3220A446FB44</key>
+		<dict>
+			<key>xpos</key>
+			<real>760.0</real>
+			<key>ypos</key>
+			<real>1440.0</real>
+		</dict>
 		<key>54628358-50F8-4D60-B0F9-29E4FD6F645F</key>
 		<dict>
 			<key>xpos</key>
@@ -1302,6 +1474,13 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 			<key>ypos</key>
 			<real>520.0</real>
 		</dict>
+		<key>7195346B-A48F-474C-B173-41CEF4D8B168</key>
+		<dict>
+			<key>xpos</key>
+			<real>520.0</real>
+			<key>ypos</key>
+			<real>1440.0</real>
+		</dict>
 		<key>78F6EC02-4729-47E4-9A9D-8C1412251AB7</key>
 		<dict>
 			<key>xpos</key>
@@ -1323,6 +1502,13 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 			<key>ypos</key>
 			<real>1350.0</real>
 		</dict>
+		<key>9DFE0D3A-443C-4589-BC55-282D42C4B678</key>
+		<dict>
+			<key>xpos</key>
+			<real>330.0</real>
+			<key>ypos</key>
+			<real>1470.0</real>
+		</dict>
 		<key>A1B2C3D4-E5F6-7890-ABCD-EF1234567890</key>
 		<dict>
 			<key>xpos</key>
@@ -1336,6 +1522,13 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 			<real>135.0</real>
 			<key>ypos</key>
 			<real>320.0</real>
+		</dict>
+		<key>BC8FB0B1-6AAD-4224-A1AE-D071ABA24491</key>
+		<dict>
+			<key>xpos</key>
+			<real>40.0</real>
+			<key>ypos</key>
+			<real>1440.0</real>
 		</dict>
 		<key>C3C95DD3-A844-4C23-8531-3C0278F5CF2A</key>
 		<dict>
@@ -1538,7 +1731,7 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 		<string>VIKUNJA_API_TOKEN</string>
 	</array>
 	<key>version</key>
-	<string>1.12.0</string>
+	<string>1.13.0</string>
 	<key>webaddress</key>
 	<string>https://github.com/kzssc/alfred-vikunja</string>
 </dict>

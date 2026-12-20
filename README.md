@@ -15,7 +15,7 @@ Manage, search, reschedule, and create [Vikunja](https://vikunja.io) tasks direc
 - **Global Hotkey**: Press `⌃R` (Control+R) anywhere in macOS to jump directly to your tasks.
 - **Flexible Agenda Views**: Switch instantly between dynamic ranges (`v today`, `v week`, `v 7d`, `v 8d`, `v 2w`, `v 3m`, `v 1y`).
 - **Global Search**: Type `v <search>` to search across all open tasks and labels across all projects.
-- **Batch Actions**: Add tasks to Alfred's buffer with `⌥↑` / `⌥↓`, like files, then press `→` to complete, snooze, reschedule or open them all at once.
+- **Batch Actions**: Add tasks to Alfred's buffer with `⌥↑` / `⌥↓`, like files, then press `→` to complete, snooze, reschedule, move or open them all at once.
 - **Natural Language Rescheduling**: Press `⌥↩` (Option+Enter) on any task to reschedule with expressions like `in 9 hours`, `5pm`, `tomorrow 9am`, `friday 2pm`, `weekend`, or `+3d`, or any custom date: `dec 3 5pm`, `3/12`, `2026-12-03 14:00`, `the 20th`, `next month`, `eom`.
 - **Smart Fallback Quick-Create**: If a search yields no matches, press `↩` to immediately create the task in your default project.
 - **Rich Task Inspection**: Press `⌘C` to copy detailed task information (due date, recurrence, priority, labels, project, URL) or `⌘L` to view in Large Type.
@@ -78,12 +78,13 @@ Manage, search, reschedule, and create [Vikunja](https://vikunja.io) tasks direc
 
 - **Batch Actions (Alfred's File Buffer)**:
   - Task rows behave like files for Alfred's buffer: `⌥↓` adds the highlighted task and moves down, `⌥↑` adds it and moves up, `⌥←` removes the last one added. This works in `v` and `vproject`, and you can mix tasks from different searches.
-  - Press `→` to open the actions for everything in the buffer and pick **Vikunja: Complete tasks**, **Snooze tasks 1 day**, **Snooze tasks 1 week**, **Reschedule tasks…** (pick one date for all) or **Open tasks** (also opens any URLs in their titles). These actions only appear for Vikunja tasks, not for ordinary files.
-  - A batch complete, snooze or reschedule can be undone in one go from the Undo row. If some tasks fail, the notification lists them and the rest still go through.
+  - Press `→` to open the actions for everything in the buffer and pick **Vikunja: Complete tasks**, **Snooze tasks 1 day**, **Snooze tasks 1 week**, **Reschedule tasks…** (pick one date for all), **Move tasks to project…** (pick a project, or list, for all) or **Open tasks** (also opens any URLs in their titles). These actions only appear for Vikunja tasks, not for ordinary files.
+  - They also work on a single task without the buffer: highlight it and invoke Universal Actions.
+  - A batch complete, snooze, reschedule or move can be undone in one go from the Undo row. If some tasks fail, the notification lists them and the rest still go through.
   - Needs Alfred's buffer turned on (Alfred Preferences > Features > File Search > Buffer). Behind the scenes, each task row points to a small `<id>.vikunjatask` file in the workflow's cache folder; Quick Look on a task shows its Vikunja page.
 
 - **Undo**:
-  - After you complete, snooze or reschedule a task, an "Undo" row appears at the top of `v` for 15 minutes. `↩` restores the task's previous due, start and end dates, reminders and done state, including a repeating task that moved to its next date. `⌥↩` dismisses the row and keeps the change. Only the most recent action can be undone.
+  - After you complete, snooze, reschedule or move a task, an "Undo" row appears at the top of `v` for 15 minutes. `↩` restores the task's previous due, start and end dates, reminders and done state, including a repeating task that moved to its next date. Undoing a move returns each task to its previous project. `⌥↩` dismisses the row and keeps the change. Only the most recent action can be undone.
 
 - **Fallback Quick-Create**:
   - If no tasks match your search query, press `↩` on the fallback item to create the task immediately.

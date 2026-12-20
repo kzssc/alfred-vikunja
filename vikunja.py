@@ -1775,7 +1775,21 @@ def plural_tasks(n):
     return f"{n} task" if n == 1 else f"{n} tasks"
 
 
-def run_batch(action, tasks, new_due=None):
+def move_task(task_id, project_id, undo_sink):
+    """Move a task to another project and verify it. Returns False if it was already there."""
+    task = fetch_task(task_id)
+    old = task.get("project_id")
+    if old == project_id:
+        return False
+    task["project_id"] = project_id
+    api_request("POST", f"/tasks/{task_id}", body=task)
+    verify_task_write(task_id, {"project_id": project_id})
+    title = task.get("title") or task_id
+    undo_sink.append({"task_id": str(task_id), "title": title, "prev": {"project_id": old}})
+    return True
+
+
+def run_batch(action, tasks, new_due=None, project=None):
     """Apply one action to every (id, title) in `tasks`; one undo entry covers them all."""
     titles = dict(tasks)
     ids = [tid for tid, _ in tasks]
@@ -1783,11 +1797,16 @@ def run_batch(action, tasks, new_due=None):
         open_urls([u for tid in ids for u in task_open_urls(tid, titles.get(tid, ""))])
         return f"Opened {plural_tasks(len(ids))}"
 
-    verbs = {"batch-complete": "completed", "batch-snooze": "snoozed", "batch-reschedule": "rescheduled"}
+    verbs = {
+        "batch-complete": "completed",
+        "batch-snooze": "snoozed",
+        "batch-reschedule": "rescheduled",
+        "batch-move": "moved",
+    }
     verb = verbs.get(action)
     if verb is None:
         return f"Unknown batch action: {action}"
-    sink, ok, failed = [], [], []
+    sink, ok, skipped, failed = [], [], [], []
     for tid in ids:
         try:
             if action == "batch-complete":
@@ -1796,14 +1815,25 @@ def run_batch(action, tasks, new_due=None):
                 task = fetch_task(tid)
                 target = snoozed_due(task.get("due_date"), int(env("snooze_days") or 1))
                 apply_due(tid, target.isoformat(), task, verb="snoozed", undo_sink=sink, refresh=False)
+            elif action == "batch-move":
+                if not move_task(tid, project[0], sink):
+                    skipped.append(tid)
+                    continue
             else:
                 apply_due(tid, new_due, verb="rescheduled", undo_sink=sink, refresh=False)
             ok.append(tid)
         except Exception as e:  # noqa: BLE001 - keep going, report every failure at the end
             failed.append(f"{titles.get(tid, tid)} ({redact(e)})")
     record_undo_batch(sink, verb)
+    if action == "batch-move":
+        # A move changes which project caches hold the task, so patching them isn't enough.
+        invalidate_task_caches()
     trigger_bg_refresh("tasks", configured_range())
     msg = f"{verb.capitalize()} {plural_tasks(len(ok))}"
+    if action == "batch-move":
+        msg += f" to {project[1]}"
+        if skipped:
+            msg += f"; {len(skipped)} already there"
     if action == "batch-reschedule" and ok:
         if new_due == "CLEAR":
             msg += " (due date cleared)"
@@ -1822,6 +1852,45 @@ def cmd_batch_files(args):
         print("No Vikunja tasks in the buffer.")
         return
     print(run_batch(env("action"), tasks))
+
+
+def cmd_move_options(query):
+    """Project picker for the 'Move tasks to project' File Action."""
+    projects = fetch_projects()
+    titles = {p["id"]: p["title"] for p in projects}
+    count = plural_tasks(len(tasks_from_files([env("task_files")])))
+    q = (query or "").strip().lower()
+
+    items = []
+    for p in sorted(projects, key=lambda p: p["title"].lower()):
+        if p["id"] < 0 or p.get("is_archived"):  # saved filters can't hold tasks
+            continue
+        if q and q not in p["title"].lower():
+            continue
+        parent = titles.get(p.get("parent_project_id"))
+        items.append(
+            {
+                "title": p["title"],
+                "subtitle": f"Move {count} here" + (f" · in {parent}" if parent else ""),
+                "arg": str(p["id"]),
+                "autocomplete": p["title"],
+                "variables": {"project_id": str(p["id"]), "project_title": p["title"]},
+                **project_icon(p),
+            }
+        )
+    if not items:
+        items.append({"title": "No matching projects", "valid": False})
+    alfred_output(items)
+
+
+def cmd_apply_move():
+    tasks = tasks_from_files([env("task_files")])
+    project_id = env("project_id")
+    if not tasks or not project_id:
+        print("Missing tasks or project.")
+        return
+    project = (int(project_id), env("project_title", project_id))
+    print(run_batch("batch-move", tasks, project=project))
 
 
 def task_mods(task):
@@ -2848,7 +2917,7 @@ def pending_path():
 
 
 # ---------------------------------------------------------------------------
-# Undo: the last complete/snooze/reschedule can be reverted for a while.
+# Undo: the last complete/snooze/reschedule/move can be reverted for a while.
 
 UNDO_WINDOW = 15 * 60
 # Completing a repeating task moves all of these forward, so all are restored.
@@ -2940,7 +3009,12 @@ def undo_last():
             task = fetch_task(task_id)
             task.update(prev)
             fresh = api_request("POST", f"/tasks/{task_id}", body=task) or {}
-            if bool(fresh.get("done")) != bool(prev.get("done")) or not same_due(fresh.get("due_date"), prev.get("due_date")):
+            # Check only what this entry restored: a move's snapshot holds just the project.
+            if (
+                ("done" in prev and bool(fresh.get("done")) != bool(prev["done"]))
+                or ("due_date" in prev and not same_due(fresh.get("due_date"), prev["due_date"]))
+                or ("project_id" in prev and fresh.get("project_id") != prev["project_id"])
+            ):
                 raise ApiError(f"Undo on task {task_id} did not persist. Check Vikunja directly.")
         except ApiError:
             if len(items) == 1:
@@ -3178,6 +3252,8 @@ def main():
         "due-tasks": lambda: cmd_due_tasks(query),
         "due-options": lambda: cmd_due_options(query),
         "apply-due": cmd_apply_due,
+        "move-options": lambda: cmd_move_options(query),
+        "apply-move": cmd_apply_move,
         "projects": lambda: cmd_projects(query),
         "set-default-project": cmd_set_default_project,
         "add-task": lambda: cmd_add_task(query),
@@ -3191,7 +3267,7 @@ def main():
         print(f"Unknown subcommand: {sub}", file=sys.stderr)
         sys.exit(1)
 
-    if sub in ("list", "due-tasks", "due-options", "projects", "scopes", "scope-tasks"):
+    if sub in ("list", "due-tasks", "due-options", "move-options", "projects", "scopes", "scope-tasks"):
         run_guarded(fn)
     elif sub == "bg-refresh":
         fn()
