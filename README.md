@@ -39,6 +39,10 @@ Manage, search, reschedule, and create [Vikunja](https://vikunja.io) tasks direc
      - `VIKUNJA_API_TOKEN`: The API token generated above.
      - `VIKUNJA_RANGE`: Default agenda view (`today`, `week`, `7d`, `8d`, `2w`, `3m`, `1y`, or `all`; default: `today`).
      - `VIKUNJA_DEFAULT_PROJECT`: *(Optional)* Default project title or ID for quick-add (`vadd`). If omitted, uses your Vikunja default project.
+     - `VIKUNJA_AUTOFILE`: *(Optional)* Auto-filing rules, one per line: `word, word => Project`. A new task whose title or notes contains any of the words (case-insensitive, so URL fragments like `example.com/docs` work) goes to that project. The first matching rule wins; an explicit `/project` tag beats it, and it beats the default project. The project name matches fuzzily like `/project` tags. Example:
+       ```
+       invoice, receipt, example.com/docs => Finance
+       ```
      - `VIKUNJA_CACHE_TTL`: Cache duration in seconds (default: `60`).
 
 ---

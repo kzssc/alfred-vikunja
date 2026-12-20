@@ -1647,7 +1647,15 @@ def add_create_preview(items):
             continue
         main, notes = split_notes(variables["new_title"])
         bare, tag = extract_project_tag(main)
-        if (not tag and not notes) or not bare:
+        auto, auto_problem = None, None
+        if not tag and bare:
+            try:
+                auto = autofile_project(f"{bare}\n{notes or ''}")
+            except ConfigError as e:
+                auto_problem = str(e)
+            except ApiError:
+                pass  # can't resolve rules now; create_task will try again
+        if (not tag and not notes and auto is None and not auto_problem) or not bare:
             out.append(item)
             continue
         subtitle, valid = item["subtitle"], item.get("valid", True)
@@ -1670,6 +1678,13 @@ def add_create_preview(items):
                     subtitle = f"→ '{project['title']}' · {subtitle}"
             else:
                 subtitle, valid = problem, False
+        if auto_problem:
+            subtitle, valid = auto_problem, False
+        elif auto is not None:
+            if "default project" in subtitle:
+                subtitle = subtitle.replace("default project", f"'{auto['title']}'")
+            else:
+                subtitle = f"→ '{auto['title']}' · {subtitle}"
         if notes and valid:
             subtitle += " · with notes"
         title = item["title"].replace(variables["new_title"], bare)
@@ -2764,6 +2779,46 @@ def match_project(tag, projects):
     return None
 
 
+def autofile_rules():
+    """[(patterns, project name)] from VIKUNJA_AUTOFILE: one rule per line,
+    'pattern, pattern => Project'. Blank lines and lines starting with '#' are ignored."""
+    rules = []
+    for line in env("VIKUNJA_AUTOFILE").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=>" not in line:
+            continue
+        left, _, name = line.rpartition("=>")
+        patterns = [x.strip().lower() for x in left.split(",") if x.strip()]
+        if patterns and name.strip():
+            rules.append((patterns, name.strip()))
+    return rules
+
+
+def autofile_project(text):
+    """The project a task should be filed in, from the first auto-file rule whose pattern
+    appears (case-insensitively) in `text`; None when no rule fits. A rule naming a project that
+    doesn't exist, or that fits several, raises ConfigError instead of filing the task wrongly."""
+    rules = autofile_rules()
+    if not rules:
+        return None
+    haystack = (text or "").lower()
+    for patterns, name in rules:
+        if not any(pat in haystack for pat in patterns):
+            continue
+        projects = [p for p in fetch_projects() if p["id"] > 0 and not p.get("is_archived")]
+        try:
+            project = match_project(name, projects)
+        except ConfigError as e:
+            raise ConfigError(f"Auto-filing rule for '{name}': {e}") from None
+        if project is None:
+            raise ConfigError(
+                f"Auto-filing rule names project '{name}', but no project matches it. "
+                "Fix VIKUNJA_AUTOFILE in the workflow configuration."
+            )
+        return project
+    return None
+
+
 # Single trailing word that's safe to treat as a date on its own, without a
 # "next"/"this" or digit alongside it. Excludes 3-letter weekday abbreviations
 # (e.g. "sat", "sun", "fri") since those collide with common English words.
@@ -3158,6 +3213,7 @@ def create_task(title, due_date=None, repeat_mode=None, end_date=None):
         elif repeat is not None:
             due_date = repeat["first_due"]
 
+    auto = None if project_tag else autofile_project(f"{title}\n{notes or ''}")
     if project_tag:
         match = match_project(project_tag, fetch_projects())
         if match is None:
@@ -3165,6 +3221,8 @@ def create_task(title, due_date=None, repeat_mode=None, end_date=None):
                 f"No project found matching '{project_tag}'. Try 'vproject' to list project titles."
             )
         project_id = match["id"]
+    elif auto is not None:
+        project_id = auto["id"]
     else:
         override = env("VIKUNJA_DEFAULT_PROJECT").strip()
         if override:

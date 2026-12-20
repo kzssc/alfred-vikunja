@@ -51,9 +51,9 @@
 		<array>
 			<dict>
 				<key>destinationuid</key>
-				<string>54628358-50F8-4D60-B0F9-29E4FD6F645F</string>
+				<string>707F17CE-C538-4519-BDF7-1B258999B4D3</string>
 				<key>modifiers</key>
-				<integer>0</integer>
+				<integer>1048576</integer>
 				<key>modifiersubtext</key>
 				<string></string>
 				<key>vitoclose</key>
@@ -61,9 +61,9 @@
 			</dict>
 			<dict>
 				<key>destinationuid</key>
-				<string>707F17CE-C538-4519-BDF7-1B258999B4D3</string>
+				<string>54628358-50F8-4D60-B0F9-29E4FD6F645F</string>
 				<key>modifiers</key>
-				<integer>1048576</integer>
+				<integer>0</integer>
 				<key>modifiersubtext</key>
 				<string></string>
 				<key>vitoclose</key>
@@ -302,9 +302,9 @@
 		<array>
 			<dict>
 				<key>destinationuid</key>
-				<string>54628358-50F8-4D60-B0F9-29E4FD6F645F</string>
+				<string>707F17CE-C538-4519-BDF7-1B258999B4D3</string>
 				<key>modifiers</key>
-				<integer>0</integer>
+				<integer>1048576</integer>
 				<key>modifiersubtext</key>
 				<string></string>
 				<key>vitoclose</key>
@@ -312,9 +312,9 @@
 			</dict>
 			<dict>
 				<key>destinationuid</key>
-				<string>707F17CE-C538-4519-BDF7-1B258999B4D3</string>
+				<string>54628358-50F8-4D60-B0F9-29E4FD6F645F</string>
 				<key>modifiers</key>
-				<integer>1048576</integer>
+				<integer>0</integer>
 				<key>modifiersubtext</key>
 				<string></string>
 				<key>vitoclose</key>
@@ -827,6 +827,55 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>keyword</key>
+				<string>vlist</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>Loading projects and filters…</string>
+				<key>script</key>
+				<string>/usr/bin/env python3 vikunja.py scopes "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>↩ browse a project or filter, add tasks with due dates · ⌘↩ set default project</string>
+				<key>title</key>
+				<string>Vikunja: projects</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>CB0DBC2D-C757-4A8D-9489-9D5D94F568F5</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
 				<string>vproject</string>
 				<key>queuedelaycustom</key>
 				<integer>3</integer>
@@ -1136,55 +1185,6 @@
 		<dict>
 			<key>config</key>
 			<dict>
-				<key>alfredfiltersresults</key>
-				<false/>
-				<key>alfredfiltersresultsmatchmode</key>
-				<integer>0</integer>
-				<key>argumenttreatemptyqueryasnil</key>
-				<false/>
-				<key>argumenttrimmode</key>
-				<integer>0</integer>
-				<key>argumenttype</key>
-				<integer>1</integer>
-				<key>escaping</key>
-				<integer>102</integer>
-				<key>keyword</key>
-				<string>vlist</string>
-				<key>queuedelaycustom</key>
-				<integer>3</integer>
-				<key>queuedelayimmediatelyinitially</key>
-				<true/>
-				<key>queuedelaymode</key>
-				<integer>0</integer>
-				<key>queuemode</key>
-				<integer>1</integer>
-				<key>runningsubtext</key>
-				<string>Loading projects and filters…</string>
-				<key>script</key>
-				<string>/usr/bin/env python3 vikunja.py scopes "$1"</string>
-				<key>scriptargtype</key>
-				<integer>1</integer>
-				<key>scriptfile</key>
-				<string></string>
-				<key>subtext</key>
-				<string>↩ browse a project or filter, add tasks with due dates · ⌘↩ set default project</string>
-				<key>title</key>
-				<string>Vikunja: projects</string>
-				<key>type</key>
-				<integer>0</integer>
-				<key>withspace</key>
-				<true/>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.input.scriptfilter</string>
-			<key>uid</key>
-			<string>CB0DBC2D-C757-4A8D-9489-9D5D94F568F5</string>
-			<key>version</key>
-			<integer>3</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
 				<key>acceptsmulti</key>
 				<integer>1</integer>
 				<key>filetypes</key>
@@ -1198,28 +1198,6 @@
 			<string>alfred.workflow.trigger.action</string>
 			<key>uid</key>
 			<string>BC8FB0B1-6AAD-4224-A1AE-D071ABA24491</string>
-			<key>version</key>
-			<integer>1</integer>
-		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>argument</key>
-				<string></string>
-				<key>passthroughargument</key>
-				<false/>
-				<key>variables</key>
-				<dict>
-					<key>action</key>
-					<string>batch-move</string>
-					<key>task_files</key>
-					<string>{query}</string>
-				</dict>
-			</dict>
-			<key>type</key>
-			<string>alfred.workflow.utility.argument</string>
-			<key>uid</key>
-			<string>9DFE0D3A-443C-4589-BC55-282D42C4B678</string>
 			<key>version</key>
 			<integer>1</integer>
 		</dict>
@@ -1294,6 +1272,28 @@
 			<string>3CF1016D-D176-4186-A827-3220A446FB44</string>
 			<key>version</key>
 			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argument</key>
+				<string></string>
+				<key>passthroughargument</key>
+				<false/>
+				<key>variables</key>
+				<dict>
+					<key>action</key>
+					<string>batch-move</string>
+					<key>task_files</key>
+					<string>{query}</string>
+				</dict>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.utility.argument</string>
+			<key>uid</key>
+			<string>9DFE0D3A-443C-4589-BC55-282D42C4B678</string>
+			<key>version</key>
+			<integer>1</integer>
 		</dict>
 	</array>
 	<key>readme</key>
@@ -1379,226 +1379,226 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 		<key>0BD20E60-FED5-4D84-8421-710780FB6CA2</key>
 		<dict>
 			<key>xpos</key>
-			<real>330.0</real>
+			<real>330</real>
 			<key>ypos</key>
-			<real>1230.0</real>
+			<real>1230</real>
 		</dict>
 		<key>0F8C3F5E-682A-46C2-A66D-2B5E779369D2</key>
 		<dict>
 			<key>xpos</key>
-			<real>330.0</real>
+			<real>330</real>
 			<key>ypos</key>
-			<real>870.0</real>
+			<real>870</real>
 		</dict>
 		<key>162BB099-E269-45FC-B179-A6744C54345E</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>840.0</real>
+			<real>840</real>
 		</dict>
 		<key>2042686E-0D7F-4746-86DD-742245C9144B</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>680.0</real>
+			<real>680</real>
 		</dict>
 		<key>20A84D29-9CAA-419D-BB22-24F5CD59BC65</key>
 		<dict>
 			<key>xpos</key>
-			<real>520.0</real>
+			<real>520</real>
 			<key>ypos</key>
-			<real>520.0</real>
+			<real>520</real>
 		</dict>
 		<key>24DD92EA-05B4-4010-8DBB-94270DB0AFDB</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>1320.0</real>
+			<real>1320</real>
 		</dict>
 		<key>30B334C4-2C03-4513-BC87-C834339215B4</key>
 		<dict>
 			<key>xpos</key>
-			<real>280.0</real>
+			<real>280</real>
 			<key>ypos</key>
-			<real>200.0</real>
+			<real>200</real>
 		</dict>
 		<key>3469D565-76B6-496E-B518-FAE3AF9870EA</key>
 		<dict>
 			<key>xpos</key>
-			<real>280.0</real>
+			<real>280</real>
 			<key>ypos</key>
-			<real>360.0</real>
+			<real>360</real>
 		</dict>
 		<key>3CF1016D-D176-4186-A827-3220A446FB44</key>
 		<dict>
 			<key>xpos</key>
-			<real>760.0</real>
+			<real>760</real>
 			<key>ypos</key>
-			<real>1440.0</real>
+			<real>1440</real>
 		</dict>
 		<key>54628358-50F8-4D60-B0F9-29E4FD6F645F</key>
 		<dict>
 			<key>xpos</key>
-			<real>280.0</real>
+			<real>280</real>
 			<key>ypos</key>
-			<real>680.0</real>
+			<real>680</real>
 		</dict>
 		<key>5AD571DB-75F8-42FC-9F49-83D0CE3C18A3</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>135.0</real>
+			<real>135</real>
 		</dict>
 		<key>66A39EE8-596A-40A7-85E3-529E54AED3ED</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>1080.0</real>
+			<real>1080</real>
 		</dict>
 		<key>6C8BC71B-0DB6-43AE-80A7-E7451750B6A4</key>
 		<dict>
 			<key>xpos</key>
-			<real>520.0</real>
+			<real>520</real>
 			<key>ypos</key>
-			<real>360.0</real>
+			<real>360</real>
 		</dict>
 		<key>707F17CE-C538-4519-BDF7-1B258999B4D3</key>
 		<dict>
 			<key>xpos</key>
-			<real>280.0</real>
+			<real>280</real>
 			<key>ypos</key>
-			<real>520.0</real>
+			<real>520</real>
 		</dict>
 		<key>7195346B-A48F-474C-B173-41CEF4D8B168</key>
 		<dict>
 			<key>xpos</key>
-			<real>520.0</real>
+			<real>520</real>
 			<key>ypos</key>
-			<real>1440.0</real>
+			<real>1440</real>
 		</dict>
 		<key>78F6EC02-4729-47E4-9A9D-8C1412251AB7</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>200.0</real>
+			<real>200</real>
 		</dict>
 		<key>850B1A02-8FE5-4319-928D-9AEDD7D84F8F</key>
 		<dict>
 			<key>xpos</key>
-			<real>330.0</real>
+			<real>330</real>
 			<key>ypos</key>
-			<real>1110.0</real>
+			<real>1110</real>
 		</dict>
 		<key>943A6F0D-0C51-4877-A4E1-35365A074809</key>
 		<dict>
 			<key>xpos</key>
-			<real>330.0</real>
+			<real>330</real>
 			<key>ypos</key>
-			<real>1350.0</real>
+			<real>1350</real>
 		</dict>
 		<key>9DFE0D3A-443C-4589-BC55-282D42C4B678</key>
 		<dict>
 			<key>xpos</key>
-			<real>330.0</real>
+			<real>330</real>
 			<key>ypos</key>
-			<real>1470.0</real>
+			<real>1470</real>
 		</dict>
 		<key>A1B2C3D4-E5F6-7890-ABCD-EF1234567890</key>
 		<dict>
 			<key>xpos</key>
-			<real>30.0</real>
+			<real>30</real>
 			<key>ypos</key>
-			<real>20.0</real>
+			<real>20</real>
 		</dict>
 		<key>B8F3D142-99C1-4890-88DE-48E5862CF199</key>
 		<dict>
 			<key>xpos</key>
-			<real>135.0</real>
+			<real>135</real>
 			<key>ypos</key>
-			<real>320.0</real>
+			<real>320</real>
 		</dict>
 		<key>BC8FB0B1-6AAD-4224-A1AE-D071ABA24491</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>1440.0</real>
+			<real>1440</real>
 		</dict>
 		<key>C3C95DD3-A844-4C23-8531-3C0278F5CF2A</key>
 		<dict>
 			<key>xpos</key>
-			<real>520.0</real>
+			<real>520</real>
 			<key>ypos</key>
-			<real>40.0</real>
+			<real>40</real>
 		</dict>
 		<key>C576DB02-EE28-443E-8BCE-E1A1276E3A3D</key>
 		<dict>
 			<key>xpos</key>
-			<real>760.0</real>
+			<real>760</real>
 			<key>ypos</key>
-			<real>200.0</real>
+			<real>200</real>
 		</dict>
 		<key>CB0DBC2D-C757-4A8D-9489-9D5D94F568F5</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>520.0</real>
+			<real>520</real>
 		</dict>
 		<key>D0990D66-5976-40FC-B213-9F33FC19D7CF</key>
 		<dict>
 			<key>xpos</key>
-			<real>330.0</real>
+			<real>330</real>
 			<key>ypos</key>
-			<real>990.0</real>
+			<real>990</real>
 		</dict>
 		<key>D7093B9B-EA95-4E97-990D-4F625F4282BC</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>960.0</real>
+			<real>960</real>
 		</dict>
 		<key>E1B2AF8C-8F78-42F1-8A01-DB11B65ECCCB</key>
 		<dict>
 			<key>xpos</key>
-			<real>280.0</real>
+			<real>280</real>
 			<key>ypos</key>
-			<real>40.0</real>
+			<real>40</real>
 		</dict>
 		<key>E860B8AD-3968-4ABB-84FD-DAAD230EDFE4</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>1200.0</real>
+			<real>1200</real>
 		</dict>
 		<key>EA056884-45AB-4ECD-B165-B49873011635</key>
 		<dict>
 			<key>xpos</key>
-			<real>520.0</real>
+			<real>520</real>
 			<key>ypos</key>
-			<real>200.0</real>
+			<real>200</real>
 		</dict>
 		<key>F0BA53BB-C0E2-4784-801C-498FEB6B67F4</key>
 		<dict>
 			<key>xpos</key>
-			<real>40.0</real>
+			<real>40</real>
 			<key>ypos</key>
-			<real>360.0</real>
+			<real>360</real>
 		</dict>
 		<key>F1BC51B8-0ED3-4EF4-A4AF-D6DA7A8C16B9</key>
 		<dict>
 			<key>xpos</key>
-			<real>520.0</real>
+			<real>520</real>
 			<key>ypos</key>
-			<real>900.0</real>
+			<real>900</real>
 		</dict>
 	</dict>
 	<key>userconfigurationconfig</key>
@@ -1691,6 +1691,27 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 			<key>config</key>
 			<dict>
 				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string>invoice, receipt, example.com/docs =&gt; Finance</string>
+				<key>required</key>
+				<false/>
+				<key>verticalsize</key>
+				<integer>4</integer>
+			</dict>
+			<key>description</key>
+			<string>Optional. One rule per line: 'word, word =&gt; Project'. A new task whose title or notes contains any of the words (case-insensitive; URL fragments work) is filed in that project. An explicit /project tag in the title wins; rules beat the default project.</string>
+			<key>label</key>
+			<string>Auto-file Rules</string>
+			<key>type</key>
+			<string>textarea</string>
+			<key>variable</key>
+			<string>VIKUNJA_AUTOFILE</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
 				<string>60</string>
 				<key>placeholder</key>
 				<string>60</string>
@@ -1713,6 +1734,8 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 	<dict>
 		<key>VIKUNJA_API_TOKEN</key>
 		<string></string>
+		<key>VIKUNJA_AUTOFILE</key>
+		<string></string>
 		<key>VIKUNJA_CACHE_TTL</key>
 		<string>60</string>
 		<key>VIKUNJA_DEFAULT_PROJECT</key>
@@ -1729,9 +1752,10 @@ Lists active projects. Selecting one sets it as your Vikunja account's default p
 		<string>VIKUNJA_CACHE_TTL</string>
 		<string>VIKUNJA_RANGE</string>
 		<string>VIKUNJA_API_TOKEN</string>
+		<string>VIKUNJA_AUTOFILE</string>
 	</array>
 	<key>version</key>
-	<string>1.13.0</string>
+	<string>1.14.0</string>
 	<key>webaddress</key>
 	<string>https://github.com/kzssc/alfred-vikunja</string>
 </dict>
